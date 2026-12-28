@@ -1,0 +1,31 @@
+{
+  "name": "BF Boutique Tally Diallo - Distributeur",
+  "short_name": "OM Distributeur",
+  "description": "Prototype mobile de distribution Orange Money",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "background_color": "#EFEFEF",
+  "theme_color": "#FF7A00",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23FF7A00'/%3E%3Cpath d='M42 66h108l-10 22H52L42 66zm14 34h80v42H56v-42zm20 14v28h32v-28H76z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23FF7A00'/%3E%3Cpath d='M112 176h288l-26 58H138l-26-58zm38 90h212v112H150V266zm54 38v74h84v-74h-84z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

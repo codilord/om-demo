@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BF BOUTIQUE TALLY DIALL... - Distributeur (Démo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #1a1c20;
+      --bg-app: #EFEFEF;
+      --card-white: #FFFFFF;
+      --card-dark: #000000;
+      --orange: #FF7A00;
+      --green-depot: #50BF87;
+      --blue-retrait: #4AB4E4;
+      --violet-transfert: #A886DA;
+      --yellow-factures: #FEB800;
+      --red-annuler: #B74F4B;
+      --text-main: #000000;
+      --text-muted: #808080;
+      --border-light: #e2e5ea;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Cadre smartphone */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      .phone-frame {
+        width: 392px;
+        height: 820px;
+        border-radius: 40px;
+        border: 10px solid #111214;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    /* Zone scrollable principale (sans barre de statut Android, padding haut 14px) */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 86px;
+    }
+
+    .main-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+    .main-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* Carte boutique blanche */
+    .shop-card {
+      background: var(--card-white);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .shop-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shop-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shop-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    .shop-role {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Carte noire principale (solde + QR) */
+    .hero-card {
+      position: relative;
+      background: var(--card-dark);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 132px;
+    }
+
+    .hero-stripes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hero-stripes svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-left {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      padding: 6px 0 6px 2px;
+    }
+
+    .manager-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .arrows-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .eye-btn {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .eye-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .balance-text {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-width: 0;
+    }
+
+    .balance-val {
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      line-height: 1;
+    }
+
+    .balance-cur {
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15px;
+      opacity: 0.96;
+      line-height: 1;
+    }
+
+    .hidden-dashes {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 18px;
+      padding: 0 2px;
+      vertical-align: middle;
+    }
+
+    .hidden-dashes i {
+      display: block;
+      width: 9px;
+      height: 3.4px;
+      border-radius: 1.5px;
+      background: #FFFFFF;
+    }
+
+    /* Bloc QR code (88x88px, sans chevauchement avec CFA) */
+    .qr-btn {
+      position: relative;
+      z-index: 2;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+    }
+
+    .qr-frame {
+      position: relative;
+      padding: 7px 8px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .qr-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--orange);
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .qr-corner.tl { top: 0; left: 0; border-top-width: 3.2px; border-left-width: 3.2px; border-top-left-radius: 9px; }
+    .qr-corner.tr { top: 0; right: 0; border-top-width: 3.2px; border-right-width: 3.2px; border-top-right-radius: 9px; }
+    .qr-corner.bl { bottom: 2px; left: 0; border-bottom-width: 3.2px; border-left-width: 3.2px; border-bottom-left-radius: 9px; }
+    .qr-corner.br { bottom: 2px; right: 0; border-bottom-width: 3.2px; border-right-width: 3.2px; border-bottom-right-radius: 9px; }
+
+    .qr-box {
+      width: 88px;
+      height: 88px;
+      background: #FFFFFF;
+      border-radius: 7px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .qr-btn:active .qr-box {
+      transform: scale(0.95);
+    }
+
+    .qr-label {
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.15px;
+      color: rgba(255, 255, 255, 0.98);
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      white-space: nowrap;
+    }
+
+    /* Grille 3 colonnes des 7 services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .service-card {
+      background: var(--card-white);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      aspect-ratio: 182 / 189;
+    }
+
+    .service-card:active {
+      transform: scale(0.95);
+    }
+
+    .service-icon {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .service-icon svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+
+    .service-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Onglet Commission */
+    .comm-hero {
+      position: relative;
+      background: var(--card-dark);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 16px 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .comm-hero-stripes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .comm-hero-stripes svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .comm-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .comm-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .comm-hero-label {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .comm-hero-total {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--orange);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .comm-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .comm-sub-card {
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .comm-sub-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    .comm-sub-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .comm-updated {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 12px 2px;
+    }
+
+    .comm-filter-card {
+      background: var(--card-white);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .comm-segmented {
+      background: #eceef2;
+      border-radius: 14px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .comm-seg-btn {
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .comm-seg-btn.active {
+      background: #FFFFFF;
+      color: #000000;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .comm-toggles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .comm-toggle-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #FFFFFF;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 10px 11px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .comm-toggle-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .comm-check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.14s ease;
+    }
+
+    .comm-toggle-chip.checked .comm-check-box {
+      background: var(--orange);
+    }
+
+    .comm-section-heading {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 2px 10px;
+    }
+
+    .comm-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comm-row-card {
+      background: var(--card-white);
+      border-radius: 16px;
+      padding: 16px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .comm-row-date {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .comm-row-amount {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #000000;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .comm-row-cur {
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+      margin-left: 3px;
+    }
+
+    /* Onglet Actualités (Guide d'utilisateur) */
+    .guide-heading {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 6px 2px 14px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .guide-card {
+      background: var(--card-white);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 26px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .guide-card:active {
+      transform: scale(0.96);
+    }
+
+    .guide-play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(255, 122, 0, 0.3);
+    }
+
+    .guide-card-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    /* Onglet Mon compte */
+    .account-card {
+      background: var(--card-white);
+      border-radius: 16px;
+      padding: 14px 16px 6px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .account-card.no-title {
+      padding: 6px 16px;
+    }
+
+    .account-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .account-row {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 14px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: #111827;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: background 0.12s ease;
+    }
+
+    .account-row:last-child {
+      border-bottom: none;
+    }
+
+    .account-row:active {
+      background: #f9fafb;
+    }
+
+    .account-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .account-row-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #000000;
+    }
+
+    .account-lang-row {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 2px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #e5e7eb;
+      border-radius: 999px;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #9ca3af;
+      transform: translate(0, -50%);
+      transition: transform 0.18s ease, background 0.18s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: #ffd1a6;
+    }
+
+    .toggle-switch input:checked + .toggle-track + .toggle-thumb {
+      background: var(--orange);
+      transform: translate(22px, -50%);
+    }
+
+    .logout-card {
+      width: 100%;
+      background: var(--card-white);
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #000000;
+      text-align: left;
+    }
+
+    .logout-card:active {
+      background: #f9fafb;
+    }
+
+    .power-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #000000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .discreet-demo-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 2px 0 8px;
+    }
+
+    .discreet-demo-btn {
+      background: none;
+      border: 1px solid #d1d5db;
+      color: #6b7280;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .discreet-demo-btn:active {
+      background: #e5e7eb;
+    }
+
+    /* Barre de navigation inférieure fixe */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-white);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 6px 10px;
+      z-index: 15;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    /* Éléments communs modales / listes */
+    .panel-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .list-row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .list-row-sub {
+      font-size: 11.5px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .amount-pos {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #16a34a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amount-neg {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #dc2626;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 30;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 85%;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-sheet.dark {
+      background: #18181b;
+      color: #FFFFFF;
+      height: 82%;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #eef0f4;
+      padding-bottom: 10px;
+    }
+
+    .modal-sheet.dark .modal-head {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #4b5563;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-sheet.dark .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--orange);
+    }
+
+    .hint-box {
+      font-size: 11.5px;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 9px 11px;
+      border-radius: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .scroll-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .json-area {
+      flex: 1;
+      width: 100%;
+      background: #0f0f12;
+      color: #6ee7b7;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+    }
+
+    .json-error {
+      color: #fb7185;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Scanner simulation */
+    .scanner-box {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+      text-align: center;
+      padding: 20px;
+      margin: 18px 0 22px;
+      overflow: hidden;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 2.5px;
+      background: var(--orange);
+      box-shadow: 0 0 12px var(--orange);
+      animation: scanAnim 2s ease-in-out infinite;
+    }
+
+    @keyframes scanAnim {
+      0%, 100% { top: 10%; }
+      50% { top: 86%; }
+    }
+
+    /* Toast */
+    .toast {
+      display: none;
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d1d1f;
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Écrans plein écran (Dépôt, Retrait, Crédit, Transfert, Factures) */
+    .full-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: #EFEFEF;
+      z-index: 25;
+      flex-direction: column;
+    }
+
+    .full-overlay.open {
+      display: flex;
+    }
+
+    .overlay-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 16px 16px;
+      background: #EFEFEF;
+      flex-shrink: 0;
+    }
+
+    .overlay-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .overlay-back-btn {
+      background: none;
+      border: none;
+      color: #000000;
+      cursor: pointer;
+      padding: 4px;
+      margin-left: -4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .overlay-back-btn:active {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .overlay-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #000000;
+      letter-spacing: -0.2px;
+    }
+
+    .overlay-qr-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: none;
+      cursor: pointer;
+    }
+
+    .overlay-body {
+      flex: 1;
+      padding: 8px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .overlay-form-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 24px 18px 30px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .overlay-field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .overlay-input {
+      width: 100%;
+      background: #EFEFEF;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 16px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #000000;
+      outline: none;
+    }
+
+    .overlay-input::placeholder {
+      color: #808080;
+      font-weight: 600;
+    }
+
+    .overlay-amount-wrap {
+      display: flex;
+      align-items: center;
+      background: #EFEFEF;
+      border-radius: 10px;
+      padding: 15px 16px;
+      gap: 10px;
+    }
+
+    .overlay-amount-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .overlay-amount-input::placeholder {
+      color: #808080;
+      font-weight: 600;
+    }
+
+    .overlay-currency-tag {
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+      flex-shrink: 0;
+    }
+
+    .overlay-submit-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      background: #8C8C8C;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: not-allowed;
+      margin-top: 24px;
+      transition: background 0.16s ease, transform 0.1s ease;
+    }
+
+    .overlay-submit-btn.ready {
+      background: var(--orange);
+      cursor: pointer;
+    }
+
+    .overlay-submit-btn.ready:active {
+      transform: scale(0.985);
+    }
+
+    /* Sélecteur radio 2 boutons (Retrait / Transfert) */
+    .retrait-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .retrait-mode-btn {
+      background: #FFFFFF;
+      color: #000000;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .retrait-mode-btn.active {
+      background: #000000;
+      color: #FFFFFF;
+    }
+
+    .retrait-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.2px solid #000000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .retrait-mode-btn.active .retrait-radio {
+      border-color: var(--orange);
+    }
+
+    .retrait-radio-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .retrait-mode-btn.active .retrait-radio-dot {
+      background: var(--orange);
+    }
+
+    /* Écran Transfert */
+    .transfert-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 16px;
+    }
+
+    .transfert-scroll-body::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .transfert-scroll-body::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .transfert-footer {
+      padding: 12px 16px 22px;
+      background: #EFEFEF;
+      flex-shrink: 0;
+    }
+
+    .transfert-footer .overlay-submit-btn {
+      margin-top: 0;
+    }
+
+    .transfert-card-gap {
+      margin-top: 16px;
+    }
+
+    .transfert-phone-split {
+      display: flex;
+      align-items: center;
+      background: #F0F0F2;
+      border-radius: 10px;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .transfert-country-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #d1d5db;
+      flex-shrink: 0;
+      height: 50px;
+    }
+
+    .transfert-country-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #000000;
+      padding-right: 18px;
+      cursor: pointer;
+    }
+
+    .transfert-select-arrow {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #000000;
+    }
+
+    .transfert-phone-split-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000000;
+      padding: 14px 0;
+    }
+
+    .transfert-phone-split-input::placeholder {
+      color: #808080;
+      font-weight: 600;
+    }
+
+    .transfert-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .transfert-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #F0F0F2;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 40px 15px 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #000000;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .transfert-select-chevron {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #000000;
+    }
+
+    /* Écran Paiement de facture */
+    .factures-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 6px 14px 24px;
+    }
+
+    .facture-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 14px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      aspect-ratio: 1 / 1.12;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .facture-card:active {
+      transform: scale(0.95);
+    }
+
+    .facture-logo-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .facture-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #000000;
+      text-align: center;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+
+    <!-- Zone scrollable principale (sans barre de statut Android) -->
+    <main class="main-scroll">
+
+      <!-- ONGLET 1 : SERVICES -->
+      <section id="view-services" class="view-section active">
+
+        <!-- Carte boutique blanche -->
+        <div class="shop-card">
+          <div class="shop-avatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4.5" width="18" height="3.2" rx="0.8" fill="#ffffff"/>
+              <path d="M5 7.7H19V18.8H14.8V12.8H9.2V18.8H5V7.7Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+              <line x1="16.9" y1="12.8" x2="16.9" y2="18.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+          </div>
+          <div class="shop-info">
+            <div id="shopNameDisplay" class="shop-name">BF BOUTIQUE TALLY DIALL...</div>
+            <div id="shopRoleDisplay" class="shop-role">Distributeur</div>
+          </div>
+        </div>
+
+        <!-- Carte noire principale -->
+        <div class="hero-card">
+          <div class="hero-stripes" aria-hidden="true">
+            <svg viewBox="0 0 364 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 152 162 L 288 60 Q 298 52 308 60 L 374 112" fill="none" stroke="#FF7A00" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+              <path d="M 186 162 L 288 84 Q 298 76 308 84 L 374 136" fill="none" stroke="#00b875" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+              <path d="M 220 162 L 288 108 Q 298 100 308 108 L 374 160" fill="none" stroke="#2f6fed" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+            </svg>
+          </div>
+
+          <div class="hero-left">
+            <div class="manager-row">
+              <span class="arrows-badge" aria-hidden="true">
+                <svg width="28" height="16" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5H10.2L1.6 13.6C0.8 14.4 0.8 15.7 1.6 16.5L3.7 18.6C4.5 19.4 5.8 19.4 6.6 18.6L15.2 10V19H19.4V2.8C19.4 1.7 18.5 0.8 17.4 0.8H1V5Z" fill="#ffffff"/>
+                  <path d="M41 17H31.8L40.4 8.4C41.2 7.6 41.2 6.3 40.4 5.5L38.3 3.4C37.5 2.6 36.2 2.6 35.4 3.4L26.8 12V3H22.6V19.2C22.6 20.3 23.5 21.2 24.6 21.2H41V17Z" fill="#FF7A00"/>
+                </svg>
+              </span>
+              <span id="managerLabelDisplay">Gérant</span>
+            </div>
+
+            <div class="balance-row">
+              <button id="toggleBalanceBtn" class="eye-btn" type="button" title="Masquer ou afficher le solde">
+                <svg id="eyeSvg" width="21" height="21" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 5C6.8 5 2.4 8.2 1 12c1.4 3.8 5.8 7 11 7s9.6-3.2 11-7c-1.4-3.8-5.8-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4z" fill="#ffffff"/>
+                  <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+                  <line x1="3" y1="3" x2="21" y2="21" stroke="#000000" stroke-width="4.2" stroke-linecap="round"/>
+                  <line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <div class="balance-text">
+                <span id="balanceDisplay" class="balance-val">316 979,72</span>
+                <span id="currencyDisplay" class="balance-cur">CFA</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="openScannerBtn" class="qr-btn" type="button" aria-label="Scanner un QR code">
+            <div class="qr-frame">
+              <span class="qr-corner tl"></span>
+              <span class="qr-corner tr"></span>
+              <span class="qr-corner bl"></span>
+              <span class="qr-corner br"></span>
+              <div class="qr-box">
+                <svg width="80" height="80" viewBox="0 0 29 29" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="29" height="29" fill="#ffffff"/>
+                  <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2z" fill="#18181b"/>
+                  <path d="M22 0h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2z" fill="#18181b"/>
+                  <path d="M0 22h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3z" fill="#18181b"/>
+                  <path fill="#18181b" d="M9 0h2v1H9zm3 0h1v2h-1zm2 0h3v1h-3zm4 0h1v1h-1zm2 0h1v2h-1zM8 1h1v2H8zm4 1h2v1h-2zm3 1h1v2h-1zm2 0h2v1h-2zm2 1h1v2h-1zM9 3h2v2H9zm4 0h1v1h-1zm4 1h2v2h-2zm-6 1h2v1h-2zM8 5h1v2H8zm3 1h1v1h-1zm2 0h1v2h-1zm2 0h1v1h-1zm3 0h1v2h-1zM1 8h2v1H1zm3 0h1v2H4zm2 0h2v1H6zm3 0h1v1H9zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zM0 9h1v2H0zm2 1h2v1H2zm5 0h2v1H7zm3 0h1v2h-1zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h1v1h-1zm3 0h2v2h-2zm4 0h2v1h-2zm3 0h1v2h-1zM1 11h1v1H1zm3 1h3v1H4zm4 0h1v2H8zm2 0h2v1h-2zm3 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm3 0h1v1h-1zm2 0h2v1h-2zM0 13h2v2H0zm3 0h1v1H3zm2 0h1v2H5zm4 0h2v1H9zm3 0h1v2h-1zm3 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zM2 15h2v1H2zm4 0h1v2H6zm2 0h1v1H8zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v1h-2zM0 16h1v2H0zm3 1h2v1H3zm4 0h1v2H7zm2 0h1v1H9zm2 0h2v1h-2zm3 0h2v2h-2zm4 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zM1 18h2v2H1zm4 0h1v1H5zm3 0h1v2H8zm2 0h1v1h-1zm2 0h1v2h-1zm3 0h1v1h-1zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zM0 20h1v1H0zm3 0h2v1H3zm3 0h1v1H6zm2 0h2v1H8zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zM8 22h1v2H8zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zM9 24h2v1H9zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zM8 26h1v2H8zm2 0h1v1h-1zm2 0h2v2h-2zm3 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h2v2h-2zm3 0h1v1h-1zM9 28h2v1H9zm4 0h1v1h-1zm2 0h2v1h-2zm4 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1z"/>
+                </svg>
+              </div>
+              <span class="qr-label">scanner</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Grille des 7 services -->
+        <div id="servicesGrid" class="services-grid"></div>
+      </section>
+
+      <!-- ONGLET 2 : COMMISSION -->
+      <section id="view-commission" class="view-section">
+        <div class="shop-card">
+          <div class="shop-avatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4.5" width="18" height="3.2" rx="0.8" fill="#ffffff"/>
+              <path d="M5 7.7H19V18.8H14.8V12.8H9.2V18.8H5V7.7Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+              <line x1="16.9" y1="12.8" x2="16.9" y2="18.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+          </div>
+          <div class="shop-info">
+            <div id="commShopNameDisplay" class="shop-name">BF BOUTIQUE TALLY DIALL...</div>
+            <div id="commShopRoleDisplay" class="shop-role">Distributeur</div>
+          </div>
+        </div>
+
+        <div class="comm-hero">
+          <div class="comm-hero-stripes" aria-hidden="true">
+            <svg viewBox="0 0 364 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 185 162 L 296 58 Q 308 48 320 58 L 382 114" fill="none" stroke="#FF7A00" stroke-width="11"/>
+              <path d="M 216 162 L 296 84 Q 308 74 320 84 L 382 140" fill="none" stroke="#00b875" stroke-width="11"/>
+              <path d="M 248 162 L 296 112 Q 308 102 320 112 L 382 168" fill="none" stroke="#FEB800" stroke-width="11"/>
+              <path d="M 278 162 L 296 138 Q 308 128 320 138 L 382 192" fill="none" stroke="#2f6fed" stroke-width="10"/>
+            </svg>
+          </div>
+
+          <div class="comm-hero-content">
+            <div class="comm-hero-top">
+              <span class="comm-hero-label">Commission nette</span>
+              <span id="commNetTotal" class="comm-hero-total">164 800 FCFA</span>
+            </div>
+
+            <div class="comm-sub-grid">
+              <div class="comm-sub-card">
+                <span class="arrows-badge" aria-hidden="true">
+                  <svg width="24" height="14" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 5H10.2L1.6 13.6C0.8 14.4 0.8 15.7 1.6 16.5L3.7 18.6C4.5 19.4 5.8 19.4 6.6 18.6L15.2 10V19H19.4V2.8C19.4 1.7 18.5 0.8 17.4 0.8H1V5Z" fill="#ffffff"/>
+                    <path d="M41 17H31.8L40.4 8.4C41.2 7.6 41.2 6.3 40.4 5.5L38.3 3.4C37.5 2.6 36.2 2.6 35.4 3.4L26.8 12V3H22.6V19.2C22.6 20.3 23.5 21.2 24.6 21.2H41V17Z" fill="#FF7A00"/>
+                  </svg>
+                </span>
+                <span class="comm-sub-title">Orange Money</span>
+                <span id="commOmTotal" class="comm-sub-val">159 310 FCFA</span>
+              </div>
+
+              <div class="comm-sub-card">
+                <span aria-hidden="true" style="display:inline-flex;align-items:center;">
+                  <svg width="16" height="20" viewBox="0 0 52 52" fill="none">
+                    <rect x="13" y="6" width="26" height="40" rx="4" fill="#FF7A00"/>
+                    <path d="M13 10a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v9.5c-6.5 3.8-19.5 3.8-26 0V10z" fill="#111111"/>
+                  </svg>
+                </span>
+                <span class="comm-sub-title">Crédit &amp; Pass</span>
+                <span id="commCreditTotal" class="comm-sub-val">5 490 FCFA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="commLastUpdated" class="comm-updated">Dernière mise à jour : jeudi 17 décembre 2026</p>
+
+        <div class="comm-filter-card">
+          <div class="comm-segmented" role="tablist" aria-label="Période de commission">
+            <button type="button" class="comm-seg-btn active" data-period="jour">Jour</button>
+            <button type="button" class="comm-seg-btn" data-period="semaine">Semaine</button>
+            <button type="button" class="comm-seg-btn" data-period="mois">Mois</button>
+          </div>
+
+          <div class="comm-toggles">
+            <label id="chipOm" class="comm-toggle-chip checked">
+              <input id="toggleCommOm" type="checkbox" checked>
+              <span class="comm-check-box">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span>Orange Money</span>
+            </label>
+
+            <label id="chipCredit" class="comm-toggle-chip checked">
+              <input id="toggleCommCredit" type="checkbox" checked>
+              <span class="comm-check-box">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span>Crédit &amp; Pass</span>
+            </label>
+          </div>
+        </div>
+
+        <h2 id="commSectionHeading" class="comm-section-heading">Commissions journalières</h2>
+        <div id="commissionList" class="comm-rows"></div>
+      </section>
+
+      <!-- ONGLET 3 : ACTUALITÉS -->
+      <section id="view-actualites" class="view-section">
+        <div class="shop-card">
+          <div class="shop-avatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4.5" width="18" height="3.2" rx="0.8" fill="#ffffff"/>
+              <path d="M5 7.7H19V18.8H14.8V12.8H9.2V18.8H5V7.7Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+              <line x1="16.9" y1="12.8" x2="16.9" y2="18.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+          </div>
+          <div class="shop-info">
+            <div id="newsShopNameDisplay" class="shop-name">BF BOUTIQUE TALLY DIALL...</div>
+            <div id="newsShopRoleDisplay" class="shop-role">Distributeur</div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-stripes" aria-hidden="true">
+            <svg viewBox="0 0 364 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 152 162 L 288 60 Q 298 52 308 60 L 374 112" fill="none" stroke="#FF7A00" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+              <path d="M 186 162 L 288 84 Q 298 76 308 84 L 374 136" fill="none" stroke="#00b875" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+              <path d="M 220 162 L 288 108 Q 298 100 308 108 L 374 160" fill="none" stroke="#2f6fed" stroke-width="11" stroke-linejoin="round" stroke-linecap="butt"/>
+            </svg>
+          </div>
+
+          <div class="hero-left">
+            <div class="manager-row">
+              <span class="arrows-badge" aria-hidden="true">
+                <svg width="28" height="16" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5H10.2L1.6 13.6C0.8 14.4 0.8 15.7 1.6 16.5L3.7 18.6C4.5 19.4 5.8 19.4 6.6 18.6L15.2 10V19H19.4V2.8C19.4 1.7 18.5 0.8 17.4 0.8H1V5Z" fill="#ffffff"/>
+                  <path d="M41 17H31.8L40.4 8.4C41.2 7.6 41.2 6.3 40.4 5.5L38.3 3.4C37.5 2.6 36.2 2.6 35.4 3.4L26.8 12V3H22.6V19.2C22.6 20.3 23.5 21.2 24.6 21.2H41V17Z" fill="#FF7A00"/>
+                </svg>
+              </span>
+              <span id="newsManagerLabelDisplay">Gérant</span>
+            </div>
+
+            <div class="balance-row">
+              <button id="newsToggleBalanceBtn" class="eye-btn" type="button" title="Masquer ou afficher le solde">
+                <svg id="newsEyeSvg" width="21" height="21" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 5C6.8 5 2.4 8.2 1 12c1.4 3.8 5.8 7 11 7s9.6-3.2 11-7c-1.4-3.8-5.8-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4z" fill="#ffffff"/>
+                  <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+                  <line x1="3" y1="3" x2="21" y2="21" stroke="#000000" stroke-width="4.2" stroke-linecap="round"/>
+                  <line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <div class="balance-text">
+                <span id="newsBalanceDisplay" class="balance-val">316 979,72</span>
+                <span id="newsCurrencyDisplay" class="balance-cur">CFA</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="newsOpenScannerBtn" class="qr-btn" type="button" aria-label="Scanner un QR code">
+            <div class="qr-frame">
+              <span class="qr-corner tl"></span>
+              <span class="qr-corner tr"></span>
+              <span class="qr-corner bl"></span>
+              <span class="qr-corner br"></span>
+              <div class="qr-box">
+                <svg width="80" height="80" viewBox="0 0 29 29" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="29" height="29" fill="#ffffff"/>
+                  <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2z" fill="#18181b"/>
+                  <path d="M22 0h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2z" fill="#18181b"/>
+                  <path d="M0 22h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3z" fill="#18181b"/>
+                  <path fill="#18181b" d="M9 0h2v1H9zm3 0h1v2h-1zm2 0h3v1h-3zm4 0h1v1h-1zm2 0h1v2h-1zM8 1h1v2H8zm4 1h2v1h-2zm3 1h1v2h-1zm2 0h2v1h-2zm2 1h1v2h-1zM9 3h2v2H9zm4 0h1v1h-1zm4 1h2v2h-2zm-6 1h2v1h-2zM8 5h1v2H8zm3 1h1v1h-1zm2 0h1v2h-1zm2 0h1v1h-1zm3 0h1v2h-1zM1 8h2v1H1zm3 0h1v2H4zm2 0h2v1H6zm3 0h1v1H9zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zM0 9h1v2H0zm2 1h2v1H2zm5 0h2v1H7zm3 0h1v2h-1zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h1v1h-1zm3 0h2v2h-2zm4 0h2v1h-2zm3 0h1v2h-1zM1 11h1v1H1zm3 1h3v1H4zm4 0h1v2H8zm2 0h2v1h-2zm3 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm3 0h1v1h-1zm2 0h2v1h-2zM0 13h2v2H0zm3 0h1v1H3zm2 0h1v2H5zm4 0h2v1H9zm3 0h1v2h-1zm3 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zM2 15h2v1H2zm4 0h1v2H6zm2 0h1v1H8zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v1h-2zM0 16h1v2H0zm3 1h2v1H3zm4 0h1v2H7zm2 0h1v1H9zm2 0h2v1h-2zm3 0h2v2h-2zm4 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zM1 18h2v2H1zm4 0h1v1H5zm3 0h1v2H8zm2 0h1v1h-1zm2 0h1v2h-1zm3 0h1v1h-1zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zM0 20h1v1H0zm3 0h2v1H3zm3 0h1v1H6zm2 0h2v1H8zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zM8 22h1v2H8zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h1v1h-1zm2 0h1v2h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h1v1h-1zM9 24h2v1H9zm3 0h1v2h-1zm2 0h1v1h-1zm2 0h2v2h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zM8 26h1v2H8zm2 0h1v1h-1zm2 0h2v2h-2zm3 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h2v2h-2zm3 0h1v1h-1zM9 28h2v1H9zm4 0h1v1h-1zm2 0h2v1h-2zm4 0h2v1h-2zm3 0h1v1h-1zm2 0h2v1h-2zm3 0h1v1h-1z"/>
+                </svg>
+              </div>
+              <span class="qr-label">scanner</span>
+            </div>
+          </button>
+        </div>
+
+        <h2 class="guide-heading">Guide d'utilisateur</h2>
+        <div class="guide-grid">
+          <button id="openPresentationBtn" type="button" class="guide-card">
+            <span class="guide-play-circle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" style="margin-left:2px;">
+                <polygon points="6,4 20,12 6,20"/>
+              </svg>
+            </span>
+            <span class="guide-card-label">Présentation</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ONGLET 4 : MON COMPTE -->
+      <section id="view-compte" class="view-section">
+        <div class="shop-card">
+          <div class="shop-avatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4.5" width="18" height="3.2" rx="0.8" fill="#ffffff"/>
+              <path d="M5 7.7H19V18.8H14.8V12.8H9.2V18.8H5V7.7Z" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+              <line x1="16.9" y1="12.8" x2="16.9" y2="18.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+          </div>
+          <div class="shop-info">
+            <div id="accountShopName" class="shop-name">BF BOUTIQUE TALLY DIALL...</div>
+            <div id="accountShopRole" class="shop-role">Distributeur</div>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Gérer mon compte</div>
+          <button type="button" class="account-row" data-account-toast="Modification du code secret (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#000" stroke-width="2.1" stroke-linecap="round"/>
+                  <rect x="4" y="10" width="16" height="11" rx="2" fill="#000"/>
+                  <text x="12" y="17.8" text-anchor="middle" fill="#fff" font-size="6.8" font-weight="800" font-family="Arial, sans-serif">xxx</text>
+                </svg>
+              </span>
+              <span>Modification code secret</span>
+            </span>
+          </button>
+          <button type="button" class="account-row" data-account-toast="Réinitialisation du code secret (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="6" y="2.5" width="12" height="19" rx="2" stroke="#000" stroke-width="1.9"/>
+                  <line x1="6" y1="17.5" x2="18" y2="17.5" stroke="#000" stroke-width="1.5"/>
+                  <rect x="9.3" y="9.8" width="5.4" height="4.4" rx="1" fill="#000"/>
+                  <path d="M10.4 9.8V8.4a1.6 1.6 0 0 1 3.2 0v1.4" stroke="#000" stroke-width="1.5"/>
+                </svg>
+              </span>
+              <span>Réinitialisation code secret</span>
+            </span>
+          </button>
+          <button type="button" class="account-row" data-account-toast="Déblocage du code secret (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#000" stroke-width="2.1" stroke-linecap="round"/>
+                  <rect x="4" y="10" width="16" height="11" rx="2" fill="#000"/>
+                  <circle cx="12" cy="14.5" r="1.5" fill="#fff"/>
+                  <rect x="11.3" y="15.2" width="1.4" height="2.8" rx="0.7" fill="#fff"/>
+                </svg>
+              </span>
+              <span>Déblocage code secret</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Sécurité</div>
+          <div class="account-row" style="cursor:default;">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+                  <circle cx="9.2" cy="10.2" r="0.8" fill="#000" stroke="none"/><circle cx="14.8" cy="10.2" r="0.8" fill="#000" stroke="none"/>
+                  <path d="M12 10v3.2h-1"/><path d="M9.2 15.6a3.5 3.5 0 0 0 5.6 0"/>
+                </svg>
+              </span>
+              <span>Activer Face ID / Touch ID</span>
+            </span>
+            <label class="toggle-switch" aria-label="Activer Face ID / Touch ID">
+              <input id="faceIdToggle" type="checkbox">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Assistance</div>
+          <button type="button" class="account-row" data-account-toast="Appel du service client (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12a7 7 0 0 1 14 0" stroke="#000" stroke-width="2"/>
+                  <circle cx="12" cy="11.5" r="5" fill="#000"/>
+                  <path d="M3.5 11.5h2v4h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zm15 0h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2v-4z" fill="#000"/>
+                  <path d="M18.5 15.5c0 2-2 3-5.5 3" stroke="#000" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span>Appeler le service client</span>
+            </span>
+          </button>
+          <button type="button" class="account-row" data-account-toast="Assistance WhatsApp (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 11.5a8.4 8.4 0 0 1-12.4 7.4L4 20l1.1-3.4A8.4 8.4 0 1 1 20 11.5z"/>
+                  <path d="M9.6 8.8c-.2 0-.5.2-.6.5-.3.6-.1 1.6.7 2.8.8 1.2 1.9 2.2 2.9 2.6.8.3 1.4.2 1.8-.3.2-.2.3-.5.2-.7l-1.1-.6c-.2-.1-.4-.1-.6.1l-.4.4c-.5-.2-1.2-.8-1.6-1.4-.1-.2 0-.3.1-.5l.3-.4c.1-.2.1-.4 0-.6l-.6-1.2c-.1-.2-.3-.3-.6-.3z" fill="#000" stroke="none"/>
+                </svg>
+              </span>
+              <span>Assistance sur Whatsapp</span>
+            </span>
+          </button>
+          <button type="button" class="account-row" data-account-toast="Signalement arnaque ou fraude (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3z"/>
+                  <line x1="12" y1="8.2" x2="12" y2="12.6"/>
+                  <circle cx="12" cy="15.7" r="0.9" fill="#000" stroke="none"/>
+                </svg>
+              </span>
+              <span>Signaler arnaque ou fraude</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="account-card no-title">
+          <button type="button" class="account-row" data-jump-tab="actualites">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/>
+                  <line x1="12" y1="6.5" x2="12" y2="19.5"/>
+                </svg>
+              </span>
+              <span>Guide d'utilisateur</span>
+            </span>
+          </button>
+          <button type="button" class="account-row" data-jump-tab="commission">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="2.5" y="6.5" width="19" height="11" rx="2" stroke="#000" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="2.6" fill="#000"/><circle cx="6.2" cy="12" r="1" fill="#000"/><circle cx="17.8" cy="12" r="1" fill="#000"/>
+                </svg>
+              </span>
+              <span>Grille des commissions</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Choisir une langue</div>
+          <button type="button" class="account-lang-row" data-account-toast="Langue actuelle : Français">
+            <span>Français</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Finance</div>
+          <button type="button" class="account-row" data-account-toast="Statistiques financières (démo)">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="2.5" y="6.5" width="19" height="11" rx="2" stroke="#000" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="2.6" fill="#000"/><circle cx="6.2" cy="12" r="1" fill="#000"/><circle cx="17.8" cy="12" r="1" fill="#000"/>
+                </svg>
+              </span>
+              <span>Statistiques financières</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="account-card">
+          <div class="account-card-title">Apparence</div>
+          <div class="account-row" style="cursor:default;">
+            <span class="account-row-left">
+              <span class="account-row-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#000">
+                  <path d="M4 9.5h4L13 5v14l-5-4.5H4v-5z"/>
+                  <path d="M16.2 8.8a4.5 4.5 0 0 1 0 6.4" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>
+              </span>
+              <span>Son des menus</span>
+            </span>
+            <label class="toggle-switch" aria-label="Son des menus">
+              <input id="menuSoundToggle" type="checkbox" checked>
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+          <button type="button" class="account-row" data-account-toast="Lien de partage copié (démo)">
+            <span>Partager l'application</span>
+          </button>
+        </div>
+
+        <button type="button" class="logout-card" data-account-toast="Déconnexion simulée (786290633)">
+          <span class="power-circle" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round">
+              <line x1="12" y1="3" x2="12" y2="11"/>
+              <path d="M7.2 6.8a7 7 0 1 0 9.6 0"/>
+            </svg>
+          </span>
+          <span>Déconnexion (786290633)</span>
+        </button>
+
+        <div class="discreet-demo-wrap">
+          <button id="openJsonBtn" type="button" class="discreet-demo-btn">Éditer le JSON (Démo)</button>
+          <button id="resetBtn" type="button" class="discreet-demo-btn">Réinitialiser la démo</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barre de navigation inférieure fixe -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="services">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+        </svg>
+        <span>Services</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="commission">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 19h3v-6H5v6zm5 0h3V5h-3v14zm5 0h3v-9h-3v9z"/>
+        </svg>
+        <span>Commission</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="actualites">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4z"/>
+        </svg>
+        <span>Actualités</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="compte">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+        <span>Mon compte</span>
+      </button>
+    </nav>
+
+    <!-- Modale Transaction générique (Annuler / Scan rapide) -->
+    <div id="txModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <div id="txModalTitle" class="modal-title">Opération</div>
+            <div class="panel-sub">Simulation locale (met à jour le solde et l'historique)</div>
+          </div>
+          <button type="button" class="close-btn" data-close="txModal">×</button>
+        </div>
+        <form id="txForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label class="field-label" for="txPhone">Numéro client / Référence</label>
+            <input id="txPhone" class="field-input" type="text" required placeholder="Ex: 77 123 45 67">
+          </div>
+          <div>
+            <label class="field-label" for="txAmount">Montant (CFA)</label>
+            <input id="txAmount" class="field-input" type="number" required min="1" step="any" placeholder="Ex: 10000">
+          </div>
+          <div id="txHint" class="hint-box"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" data-close="txModal">Annuler</button>
+            <button type="submit" class="btn-primary">Valider</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modale Historique -->
+    <div id="historyModal" class="modal-backdrop">
+      <div class="modal-sheet" style="height:75%;">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">Historique</div>
+            <div class="panel-sub">Source : appData.transactions</div>
+          </div>
+          <button type="button" class="close-btn" data-close="historyModal">×</button>
+        </div>
+        <div id="historyList" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- Modale Scanner QR -->
+    <div id="scannerModal" class="modal-backdrop center">
+      <div style="display:flex;flex-direction:column;align-items:center;color:#fff;width:100%;">
+        <button type="button" class="close-btn" data-close="scannerModal" style="position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.18);color:#fff;">×</button>
+        <div style="font-size:15px;font-weight:700;">Scanner un QR code (Simulation)</div>
+        <div class="scanner-box">
+          <span class="qr-corner tl" style="width:24px;height:24px;border-width:4px 0 0 4px;"></span>
+          <span class="qr-corner tr" style="width:24px;height:24px;border-width:4px 4px 0 0;"></span>
+          <span class="qr-corner bl" style="width:24px;height:24px;border-width:0 0 4px 4px;"></span>
+          <span class="qr-corner br" style="width:24px;height:24px;border-width:0 4px 4px 0;"></span>
+          <div class="scan-line"></div>
+          Placez le QR code dans le cadre orange
+        </div>
+        <button id="simulateScanBtn" type="button" class="btn-primary" style="max-width:240px;">Simuler un scan réussi</button>
+      </div>
+    </div>
+
+    <!-- Modale Éditeur JSON -->
+    <div id="jsonModal" class="modal-backdrop">
+      <div class="modal-sheet dark">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">Éditeur JSON en direct</div>
+            <div class="panel-sub" style="color:#9ca3af;">Modifiez appData puis cliquez sur Appliquer</div>
+          </div>
+          <button type="button" class="close-btn" data-close="jsonModal">×</button>
+        </div>
+        <textarea id="jsonTextarea" class="json-area" spellcheck="false"></textarea>
+        <div id="jsonError" class="json-error"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" data-close="jsonModal" style="background:rgba(255,255,255,0.12);color:#fff;">Fermer</button>
+          <button id="applyJsonBtn" type="button" class="btn-primary">Appliquer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modale Présentation -->
+    <div id="presentationModal" class="modal-backdrop center">
+      <div style="background:#18181b;color:#ffffff;border-radius:20px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:16px;font-weight:800;">Présentation</div>
+          <button type="button" class="close-btn" data-close="presentationModal" style="background:rgba(255,255,255,0.14);color:#fff;">×</button>
+        </div>
+        <div style="background:#000000;border-radius:14px;padding:34px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid rgba(255,255,255,0.12);text-align:center;">
+          <span class="guide-play-circle" style="width:56px;height:56px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" style="margin-left:3px;">
+              <polygon points="6,4 20,12 6,20"/>
+            </svg>
+          </span>
+          <div style="font-size:13.5px;font-weight:700;">Guide d'utilisateur • Démo</div>
+          <div style="font-size:11.5px;color:#9ca3af;line-height:1.45;">
+            Découvrez rapidement les opérations Dépôt, Retrait, Transfert, Crédit &amp; Pass, Factures et le suivi des commissions.
+          </div>
+        </div>
+        <button type="button" class="btn-primary" data-close="presentationModal">Fermer</button>
+      </div>
+    </div>
+
+    <!-- Écran plein écran : Dépôt d'argent -->
+    <div id="depotOverlay" class="full-overlay" aria-hidden="true">
+      <header class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="depotBackBtn" type="button" class="overlay-back-btn" aria-label="Retour aux services">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 class="overlay-title">Dépôt d'argent</h1>
+        </div>
+        <button id="depotBadgeBtn" type="button" class="overlay-qr-badge" aria-label="Scanner QR">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="#FF7A00"/>
+          </svg>
+        </button>
+      </header>
+      <form id="depotForm" class="overlay-body" novalidate>
+        <div class="overlay-form-card">
+          <div>
+            <label class="overlay-field-label" for="depotPhone">Numéro du bénéficiaire</label>
+            <input id="depotPhone" class="overlay-input" type="tel" placeholder="77 000 00 00" autocomplete="off">
+          </div>
+          <div>
+            <label class="overlay-field-label" for="depotAmount">Montant</label>
+            <div class="overlay-amount-wrap">
+              <input id="depotAmount" class="overlay-amount-input" type="number" min="1" step="any" placeholder="0" inputmode="decimal">
+              <span class="overlay-currency-tag">FCFA</span>
+            </div>
+          </div>
+        </div>
+        <button id="depotSubmitBtn" type="submit" class="overlay-submit-btn" disabled>Valider</button>
+      </form>
+    </div>
+
+    <!-- Écran plein écran : Retrait d'argent -->
+    <div id="retraitOverlay" class="full-overlay" aria-hidden="true">
+      <header class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="retraitBackBtn" type="button" class="overlay-back-btn" aria-label="Retour aux services">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 class="overlay-title">Retrait d'argent</h1>
+        </div>
+        <button id="retraitBadgeBtn" type="button" class="overlay-qr-badge" aria-label="Scanner QR">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="#FF7A00"/>
+          </svg>
+        </button>
+      </header>
+      <form id="retraitForm" class="overlay-body" novalidate>
+        <div>
+          <div class="retrait-toggle-row">
+            <button id="retraitModeStandard" type="button" class="retrait-mode-btn active">
+              <span class="retrait-radio"><span class="retrait-radio-dot"></span></span>
+              <span>Retrait</span>
+            </button>
+            <button id="retraitModeCode" type="button" class="retrait-mode-btn">
+              <span class="retrait-radio"><span class="retrait-radio-dot"></span></span>
+              <span>Avec code</span>
+            </button>
+          </div>
+          <div class="overlay-form-card">
+            <div id="retraitStandardFields" style="display:flex;flex-direction:column;gap:22px;">
+              <div>
+                <label class="overlay-field-label" for="retraitPhone">Numéro du bénéficiaire</label>
+                <input id="retraitPhone" class="overlay-input" type="tel" placeholder="77 000 00 00" autocomplete="off" inputmode="numeric" maxlength="12">
+              </div>
+              <div id="retraitAmountGroup" style="display:none;">
+                <label class="overlay-field-label" for="retraitAmount">Montant</label>
+                <div class="overlay-amount-wrap">
+                  <input id="retraitAmount" class="overlay-amount-input" type="number" min="1" step="any" placeholder="0" inputmode="decimal">
+                  <span class="overlay-currency-tag">FCFA</span>
+                </div>
+              </div>
+            </div>
+            <div id="retraitCodeFields" style="display:none;flex-direction:column;gap:22px;">
+              <div>
+                <label class="overlay-field-label" for="retraitCode">Code de retrait</label>
+                <input id="retraitCode" class="overlay-input" type="text" placeholder="00 00 00 00 00" autocomplete="off">
+              </div>
+              <div>
+                <label class="overlay-field-label" for="retraitCni">Numéro CNI</label>
+                <input id="retraitCni" class="overlay-input" type="text" placeholder="0 0000 0000 0000" autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="retraitSubmitBtn" type="submit" class="overlay-submit-btn" disabled>Valider</button>
+      </form>
+    </div>
+
+    <!-- Écran plein écran : Crédit -->
+    <div id="creditOverlay" class="full-overlay" aria-hidden="true">
+      <header class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="creditBackBtn" type="button" class="overlay-back-btn" aria-label="Retour aux services">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 class="overlay-title">Crédit</h1>
+        </div>
+        <button id="creditBadgeBtn" type="button" class="overlay-qr-badge" aria-label="Scanner QR">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="#FF7A00"/>
+          </svg>
+        </button>
+      </header>
+      <form id="creditForm" class="overlay-body" novalidate>
+        <div class="overlay-form-card">
+          <div>
+            <label class="overlay-field-label" for="creditPhone">Numéro du bénéficiaire</label>
+            <input id="creditPhone" class="overlay-input" type="tel" placeholder="77 000 00 00" autocomplete="off">
+          </div>
+        </div>
+        <button id="creditSubmitBtn" type="submit" class="overlay-submit-btn" disabled>Valider</button>
+      </form>
+    </div>
+
+    <!-- Écran plein écran : Transfert -->
+    <div id="transfertOverlay" class="full-overlay" aria-hidden="true">
+      <header class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="transfertBackBtn" type="button" class="overlay-back-btn" aria-label="Retour aux services">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 class="overlay-title">Transfert</h1>
+        </div>
+        <button id="transfertBadgeBtn" type="button" class="overlay-qr-badge" aria-label="Scanner QR">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" stroke="#FF7A00" stroke-width="3"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="#FF7A00"/>
+          </svg>
+        </button>
+      </header>
+      <form id="transfertForm" style="display:flex;flex-direction:column;flex:1;min-height:0;" novalidate>
+        <div class="transfert-scroll-body">
+          <div class="retrait-toggle-row">
+            <button id="transfertModeDistributeur" type="button" class="retrait-mode-btn active">
+              <span class="retrait-radio"><span class="retrait-radio-dot"></span></span>
+              <span>Distributeur</span>
+            </button>
+            <button id="transfertModeInternational" type="button" class="retrait-mode-btn">
+              <span class="retrait-radio"><span class="retrait-radio-dot"></span></span>
+              <span>International</span>
+            </button>
+          </div>
+
+          <!-- Mode Distributeur -->
+          <div id="transfertDistributeurFields" class="overlay-form-card">
+            <div>
+              <label class="overlay-field-label" for="transfertDistPhone">Numéro du bénéficiaire</label>
+              <input id="transfertDistPhone" class="overlay-input" style="background:#F0F0F2;" type="tel" placeholder="77 000 00 00" autocomplete="off">
+            </div>
+            <div>
+              <label class="overlay-field-label" for="transfertDistAmount">Montant à transférer</label>
+              <div class="overlay-amount-wrap" style="background:#F0F0F2;">
+                <input id="transfertDistAmount" class="overlay-amount-input" type="number" min="1" step="any" placeholder="0" inputmode="decimal">
+                <span class="overlay-currency-tag">FCFA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode International -->
+          <div id="transfertInternationalFields" style="display:none;">
+            <div class="overlay-form-card">
+              <div>
+                <label class="overlay-field-label" for="transfertIntlPhone">Numéro du bénéficiaire</label>
+                <div class="transfert-phone-split">
+                  <div class="transfert-country-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"/>
+                      <line x1="3" y1="12" x2="21" y2="12"/>
+                      <path d="M12 3a14 14 0 0 1 0 18"/>
+                      <path d="M12 3a14 14 0 0 0 0 18"/>
+                    </svg>
+                    <select id="transfertIntlCountry" class="transfert-country-select" aria-label="Pays">
+                      <option value="">Pays</option>
+                      <option value="+33">France +33</option>
+                      <option value="+225">Côte d'Ivoire +225</option>
+                      <option value="+223">Mali +223</option>
+                      <option value="+224">Guinée +224</option>
+                      <option value="+226">Burkina Faso +226</option>
+                      <option value="+212">Maroc +212</option>
+                    </select>
+                    <svg class="transfert-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </div>
+                  <input id="transfertIntlPhone" class="transfert-phone-split-input" type="tel" placeholder="00 000 00 00" autocomplete="off">
+                </div>
+              </div>
+              <div>
+                <label class="overlay-field-label" for="transfertIntlFirstName">Prénom du bénéficiaire</label>
+                <input id="transfertIntlFirstName" class="overlay-input" style="background:#F0F0F2;" type="text" placeholder="Entrer le prénom du bénéficiaire" autocomplete="off">
+              </div>
+              <div>
+                <label class="overlay-field-label" for="transfertIntlLastName">Nom du bénéficiaire</label>
+                <input id="transfertIntlLastName" class="overlay-input" style="background:#F0F0F2;" type="text" placeholder="Entrer le nom de famille du bénéfici..." autocomplete="off">
+              </div>
+            </div>
+
+            <div class="overlay-form-card transfert-card-gap">
+              <div>
+                <label class="overlay-field-label" for="transfertIntlSenderPhone">Numéro envoyeur</label>
+                <input id="transfertIntlSenderPhone" class="overlay-input" style="background:#F0F0F2;" type="tel" placeholder="77 000 00 00" autocomplete="off">
+              </div>
+              <div>
+                <div class="transfert-select-wrap">
+                  <select id="transfertIntlPaymentMode" class="transfert-select" aria-label="Mode de paiement">
+                    <option value="">Choisir</option>
+                    <option value="Orange Money">Orange Money</option>
+                    <option value="Espèces / Cash">Espèces / Cash</option>
+                    <option value="Compte bancaire">Compte bancaire</option>
+                  </select>
+                  <svg class="transfert-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <label class="overlay-field-label" for="transfertIntlAmount">Montant à transférer</label>
+                <div class="overlay-amount-wrap" style="background:#F0F0F2;">
+                  <input id="transfertIntlAmount" class="overlay-amount-input" type="number" min="1000" step="any" placeholder="Minimum 1000" inputmode="decimal">
+                  <span class="overlay-currency-tag">FCFA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transfert-footer">
+          <button id="transfertSubmitBtn" type="submit" class="overlay-submit-btn" disabled>Valider</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Écran plein écran : Paiement de facture -->
+    <div id="facturesOverlay" class="full-overlay" aria-hidden="true">
+      <header class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="facturesBackBtn" type="button" class="overlay-back-btn" aria-label="Retour aux services">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 class="overlay-title">Paiement de facture</h1>
+        </div>
+      </header>
+      <div class="factures-grid">
+        <button type="button" class="facture-card" data-biller="Woyofal">
+          <span class="facture-logo-circle" style="border-color:#94a3b8;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#374151" stroke-width="1.2" stroke-linecap="round">
+                <line x1="28" y1="8" x2="28" y2="12"/>
+                <line x1="22" y1="10" x2="24" y2="13"/>
+                <line x1="34" y1="10" x2="32" y2="13"/>
+                <line x1="18" y1="15" x2="21" y2="16.5"/>
+                <line x1="38" y1="15" x2="35" y2="16.5"/>
+              </g>
+              <path d="M24 19a4 4 0 1 1 8 0" fill="none" stroke="#374151" stroke-width="1.4"/>
+              <text x="28" y="30" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800" font-style="italic" font-family="Georgia, serif">Woyofal</text>
+              <text x="28" y="38" text-anchor="middle" fill="#1e3a8a" font-size="4.2" font-weight="700" font-family="Arial, sans-serif">L'électricité prépayée</text>
+            </svg>
+          </span>
+          <span class="facture-label">Woyofal</span>
+        </button>
+
+        <button type="button" class="facture-card" data-biller="Senelec">
+          <span class="facture-logo-circle" style="border-color:#f5c2a8;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="senelecGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4c1d95"/>
+                  <stop offset="45%" stop-color="#c026d3"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 31c-2-8 5-16 14-14 4 1 6 3 9 2 6-2 12 3 10 10-2 8-12 14-21 12-6-1-10-4-12-10z" fill="url(#senelecGrad)"/>
+              <text x="28" y="30.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800" font-family="Arial, sans-serif">senelec</text>
+            </svg>
+          </span>
+          <span class="facture-label">Senelec</span>
+        </button>
+
+        <button type="button" class="facture-card" data-biller="Sen'eau">
+          <span class="facture-logo-circle" style="border-color:#d9f2b4;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 11h14v5H25c-1.5 0-2 .8-2 1.8s.7 1.7 2 1.7h6c5 0 8 3 8 7.5s-3 8-8 8H17v-5h13c1.5 0 2.5-.8 2.5-2s-1-2-2.5-2h-6c-5 0-8-3-8-7.5S17 11 21 11z" fill="#7cb305"/>
+              <path d="M16 22.5c6-2 12-2 18 0" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="28" y="43.5" text-anchor="middle" fill="#166534" font-size="5.6" font-weight="800" font-family="Arial, sans-serif">SEN'EAU</text>
+            </svg>
+          </span>
+          <span class="facture-label">Sen'eau</span>
+        </button>
+
+        <button type="button" class="facture-card" data-biller="Rapido">
+          <span class="facture-logo-circle" style="border-color:#e5b9a8;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 34l6-11c1-1.8 2.8-2.6 5-2.6h5l-2.2 4h-3c-1 0-1.6.4-2.1 1.3L14.5 34H10z" fill="#111827"/>
+              <path d="M17.5 34l3.6-6.2c.6-1 1.6-1.5 2.8-1.5h2.4l-1.3 2.5h-1.2l-2.2 5.2h-4.1z" fill="#dc2626"/>
+              <text x="34" y="33.5" text-anchor="middle" fill="#111827" font-size="10.2" font-weight="800" font-family="Arial, sans-serif">apido</text>
+            </svg>
+          </span>
+          <span class="facture-label">Rapido</span>
+        </button>
+
+        <button type="button" class="facture-card" data-biller="Sonatel fixe">
+          <span class="facture-logo-circle" style="border-color:#7fb7b7;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <text x="28" y="31.5" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="600" font-family="Georgia, serif">sonatel</text>
+            </svg>
+          </span>
+          <span class="facture-label">Sonatel fixe</span>
+        </button>
+
+        <button type="button" class="facture-card" data-biller="Offre Teranga">
+          <span class="facture-logo-circle" style="border-color:#f4bfa0;">
+            <svg width="48" height="48" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+              <rect x="11" y="11" width="34" height="34" fill="#FF7A00"/>
+              <text x="28" y="40.5" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800" font-family="Arial, sans-serif">orange</text>
+            </svg>
+          </span>
+          <span class="facture-label">Offre Teranga</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast">OK</div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      var defaultAppData = {
+        shop: {
+          name: "BF BOUTIQUE TALLY DIALL...",
+          role: "Distributeur",
+          managerLabel: "Gérant"
+        },
+        wallet: {
+          balance: 316979.72,
+          currency: "CFA"
+        },
+        services: [
+          { id: "depot", label: "Dépôt", mode: "debit" },
+          { id: "retrait", label: "Retrait", mode: "credit" },
+          { id: "transfert", label: "Transfert", mode: "debit" },
+          { id: "credit", label: "Crédit & Pass", mode: "debit" },
+          { id: "factures", label: "Factures", mode: "debit" },
+          { id: "annuler", label: "Annuler", mode: "credit" },
+          { id: "historique", label: "Historique", mode: "history" }
+        ],
+        transactions: [
+          { id: 1, type: "Dépôt", ref: "77 123 45 67", amount: 25000, delta: -25000, time: "09:42" },
+          { id: 2, type: "Retrait", ref: "78 555 12 34", amount: 15000, delta: 15000, time: "09:15" },
+          { id: 3, type: "Crédit & Pass", ref: "76 900 11 22", amount: 2000, delta: -2000, time: "08:50" }
+        ],
+        commissions: {
+          lastUpdated: "jeudi 17 décembre 2026",
+          netSummary: {
+            orangeMoney: 159310,
+            creditPass: 5490
+          },
+          periods: {
+            jour: {
+              heading: "Commissions journalières",
+              entries: [
+                { label: "jeudi 17 décembre 2026", orangeMoney: 2820.4, creditPass: 149.0 },
+                { label: "mercredi 16 décembre 2026", orangeMoney: 6810.0, creditPass: 290.0 },
+                { label: "mardi 15 décembre 2026", orangeMoney: 3812.4, creditPass: 195.0 },
+                { label: "lundi 14 décembre 2026", orangeMoney: 6088.8, creditPass: 310.0 }
+              ]
+            },
+            semaine: {
+              heading: "Commissions hebdomadaires",
+              entries: [
+                { label: "Semaine du 14 au 20 déc. 2026", orangeMoney: 39200.0, creditPass: 1320.0 },
+                { label: "Semaine du 7 au 13 déc. 2026", orangeMoney: 41100.0, creditPass: 1420.0 },
+                { label: "Semaine du 30 nov. au 6 déc. 2026", orangeMoney: 38600.0, creditPass: 1350.0 }
+              ]
+            },
+            mois: {
+              heading: "Commissions mensuelles",
+              entries: [
+                { label: "Décembre 2026", orangeMoney: 159310.0, creditPass: 5490.0 },
+                { label: "Novembre 2026", orangeMoney: 147480.0, creditPass: 4920.0 },
+                { label: "Octobre 2026", orangeMoney: 144290.0, creditPass: 4610.0 }
+              ]
+            }
+          }
+        }
+      };
+
+      var appData = JSON.parse(JSON.stringify(defaultAppData));
+      var balanceHidden = false;
+      var activeService = null;
+      var toastTimer = null;
+      var commPeriod = "jour";
+      var commShowOm = true;
+      var commShowCredit = true;
+      var retraitMode = "standard";
+      var transfertMode = "distributeur";
+
+      var serviceIcons = {
+        depot:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<path d="M31 16.5v-5.5A3 3 0 0 0 28 8H14a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-5.5" stroke="#50BF87" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="21" cy="39" r="1.8" fill="#50BF87"/>' +
+            '<path d="M40.5 23.2H27.2v-4.7L19 26l8.2 7.5v-4.7h13.3v-5.6z" fill="#50BF87"/>' +
+          '</svg>',
+        retrait:
+          '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M19 37C19 29.8 25.4 25.5 34 25.5C42.6 25.5 49 29.8 49 37V54H27.5C22.4 54 19 50.6 19 45.5V37Z" fill="#4AB4E4"/>' +
+            '<circle cx="34" cy="19" r="10.5" fill="#4AB4E4" stroke="#FFFFFF" stroke-width="3.2"/>' +
+            '<path d="M12 39.5C12 38.4 12.9 37.5 14 37.5H23.2V31.8L31 39.5L23.2 47.2V41.5H14C12.9 41.5 12 40.6 12 39.5Z" fill="#FFFFFF" stroke="#4AB4E4" stroke-width="3.4" stroke-linejoin="round"/>' +
+          '</svg>',
+        transfert:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<path d="M32.5 14.5H19V9.2L8.5 18.8 19 28.4V23h13.5v-8.5z" fill="#A886DA"/>' +
+            '<path d="M19.5 29H33v-5.4l10.5 9.6L33 42.8v-5.3H19.5V29z" fill="#A886DA"/>' +
+          '</svg>',
+        credit:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<rect x="13" y="6" width="26" height="40" rx="4" fill="#FF7A00"/>' +
+            '<path d="M13 10a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v9.5c-6.5 3.8-19.5 3.8-26 0V10z" fill="#111111"/>' +
+          '</svg>',
+        factures:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<rect x="7" y="38.5" width="38" height="5.5" rx="2.75" fill="#111111"/>' +
+            '<path d="M12 8l2.8 2.2L17.6 8l2.8 2.2L23.2 8l2.8 2.2L28.8 8l2.8 2.2L34.4 8l2.8 2.2L40 8v32H12V8z" fill="#FEB800"/>' +
+            '<rect x="16" y="16" width="12.5" height="2.6" rx="1.3" fill="#ffffff"/>' +
+            '<rect x="16" y="22" width="9.5" height="2.6" rx="1.3" fill="#ffffff"/>' +
+            '<rect x="16" y="28" width="7" height="2.6" rx="1.3" fill="#ffffff"/>' +
+            '<circle cx="33.5" cy="31.5" r="8" fill="#ffffff"/>' +
+            '<path d="M29.8 31.5l2.5 2.5 5-5" stroke="#111111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>',
+        annuler:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<circle cx="26" cy="26" r="19" fill="#B74F4B"/>' +
+            '<path d="M18 18l16 16M34 18L18 34" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>' +
+          '</svg>',
+        historique:
+          '<svg viewBox="0 0 52 52" fill="none">' +
+            '<path d="M15.6 15.8A15 15 0 1 1 11.2 27.5" stroke="#111111" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<polygon points="10.2,10.2 21.8,14.8 11.8,21.8" fill="#111111"/>' +
+            '<path d="M26 17v9.2l5.8 3.6" stroke="#111111" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>'
+      };
+
+      function formatCFA(val) {
+        return Number(val)
+          .toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          .replace(/\u202f/g, " ");
+      }
+
+      function formatCommissionAmount(val) {
+        var rounded = Math.round(Number(val) * 10) / 10;
+        var hasDecimals = Math.abs(rounded % 1) > 0.001;
+        return rounded
+          .toLocaleString("fr-FR", {
+            minimumFractionDigits: hasDecimals ? 1 : 0,
+            maximumFractionDigits: 1
+          })
+          .replace(/\u202f/g, " ");
+      }
+
+      function formatPhone9(raw) {
+        var digits = String(raw || "").replace(/\D/g, "").slice(0, 9);
+        var parts = [];
+        if (digits.length > 0) parts.push(digits.slice(0, 2));
+        if (digits.length > 2) parts.push(digits.slice(2, 5));
+        if (digits.length > 5) parts.push(digits.slice(5, 7));
+        if (digits.length > 7) parts.push(digits.slice(7, 9));
+        return { digits: digits, formatted: parts.join(" ") };
+      }
+
+      function showToast(msg) {
+        var toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2300);
+      }
+
+      function updateBalanceUI() {
+        var el = document.getElementById("balanceDisplay");
+        var eye = document.getElementById("eyeSvg");
+        var newsEl = document.getElementById("newsBalanceDisplay");
+        var newsEye = document.getElementById("newsEyeSvg");
+
+        var eyeHiddenSvg =
+          '<path d="M12 5C6.8 5 2.4 8.2 1 12c1.4 3.8 5.8 7 11 7s9.6-3.2 11-7c-1.4-3.8-5.8-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4z" fill="#ffffff"/>' +
+          '<circle cx="12" cy="12" r="2.2" fill="#ffffff"/>';
+
+        var eyeVisibleSvg =
+          '<path d="M12 5C6.8 5 2.4 8.2 1 12c1.4 3.8 5.8 7 11 7s9.6-3.2 11-7c-1.4-3.8-5.8-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4z" fill="#ffffff"/>' +
+          '<circle cx="12" cy="12" r="2.2" fill="#ffffff"/>' +
+          '<line x1="3" y1="3" x2="21" y2="21" stroke="#000000" stroke-width="4.2" stroke-linecap="round"/>' +
+          '<line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>';
+
+        if (balanceHidden) {
+          var dashes = '<span class="hidden-dashes" aria-label="Solde masqué"><i></i><i></i><i></i></span>';
+          el.innerHTML = dashes;
+          eye.innerHTML = eyeHiddenSvg;
+          if (newsEl) newsEl.innerHTML = dashes;
+          if (newsEye) newsEye.innerHTML = eyeHiddenSvg;
+        } else {
+          var formatted = formatCFA(appData.wallet.balance);
+          el.textContent = formatted;
+          eye.innerHTML = eyeVisibleSvg;
+          if (newsEl) newsEl.textContent = formatted;
+          if (newsEye) newsEye.innerHTML = eyeVisibleSvg;
+        }
+      }
+
+      function openOverlay(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add("open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeOverlay(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+      }
+
+      function updateDepotSubmitState() {
+        var phoneVal = document.getElementById("depotPhone").value.trim();
+        var amountVal = parseFloat(document.getElementById("depotAmount").value);
+        var btn = document.getElementById("depotSubmitBtn");
+        var isReady = phoneVal.length > 0 && !isNaN(amountVal) && amountVal > 0;
+        btn.disabled = !isReady;
+        btn.classList.toggle("ready", isReady);
+      }
+
+      function openDepotOverlay() {
+        document.getElementById("depotPhone").value = "";
+        document.getElementById("depotAmount").value = "";
+        updateDepotSubmitState();
+        openOverlay("depotOverlay");
+      }
+
+      function setRetraitMode(mode) {
+        retraitMode = mode;
+        var isCode = mode === "code";
+        document.getElementById("retraitModeStandard").classList.toggle("active", !isCode);
+        document.getElementById("retraitModeCode").classList.toggle("active", isCode);
+        document.getElementById("retraitStandardFields").style.display = isCode ? "none" : "flex";
+        document.getElementById("retraitCodeFields").style.display = isCode ? "flex" : "none";
+        updateRetraitSubmitState();
+      }
+
+      function updateRetraitSubmitState() {
+        var isReady = false;
+        if (retraitMode === "standard") {
+          var phoneDigits = document.getElementById("retraitPhone").value.replace(/\D/g, "");
+          var amountGroup = document.getElementById("retraitAmountGroup");
+          var amountInput = document.getElementById("retraitAmount");
+          if (phoneDigits.length === 9) {
+            amountGroup.style.display = "block";
+            var amtVal = parseFloat(amountInput.value);
+            isReady = !isNaN(amtVal) && amtVal > 0;
+          } else {
+            amountGroup.style.display = "none";
+            amountInput.value = "";
+            isReady = false;
+          }
+        } else {
+          isReady =
+            document.getElementById("retraitCode").value.trim().length > 0 &&
+            document.getElementById("retraitCni").value.trim().length > 0;
+        }
+        var btn = document.getElementById("retraitSubmitBtn");
+        btn.disabled = !isReady;
+        btn.classList.toggle("ready", isReady);
+      }
+
+      function openRetraitOverlay() {
+        document.getElementById("retraitPhone").value = "";
+        document.getElementById("retraitAmount").value = "";
+        document.getElementById("retraitAmountGroup").style.display = "none";
+        document.getElementById("retraitCode").value = "";
+        document.getElementById("retraitCni").value = "";
+        setRetraitMode("standard");
+        openOverlay("retraitOverlay");
+      }
+
+      function updateCreditSubmitState() {
+        var phoneVal = document.getElementById("creditPhone").value.trim();
+        var btn = document.getElementById("creditSubmitBtn");
+        var isReady = phoneVal.length > 0;
+        btn.disabled = !isReady;
+        btn.classList.toggle("ready", isReady);
+      }
+
+      function openCreditOverlay() {
+        document.getElementById("creditPhone").value = "";
+        updateCreditSubmitState();
+        openOverlay("creditOverlay");
+      }
+
+      function setTransfertMode(mode) {
+        transfertMode = mode;
+        var isIntl = mode === "international";
+        document.getElementById("transfertModeDistributeur").classList.toggle("active", !isIntl);
+        document.getElementById("transfertModeInternational").classList.toggle("active", isIntl);
+        document.getElementById("transfertDistributeurFields").style.display = isIntl ? "none" : "flex";
+        document.getElementById("transfertInternationalFields").style.display = isIntl ? "block" : "none";
+        updateTransfertSubmitState();
+      }
+
+      function updateTransfertSubmitState() {
+        var isReady = false;
+        if (transfertMode === "distributeur") {
+          var distPhone = document.getElementById("transfertDistPhone").value.trim();
+          var distAmount = parseFloat(document.getElementById("transfertDistAmount").value);
+          isReady = distPhone.length > 0 && !isNaN(distAmount) && distAmount > 0;
+        } else {
+          var country = document.getElementById("transfertIntlCountry").value;
+          var phone = document.getElementById("transfertIntlPhone").value.trim();
+          var firstName = document.getElementById("transfertIntlFirstName").value.trim();
+          var lastName = document.getElementById("transfertIntlLastName").value.trim();
+          var senderPhone = document.getElementById("transfertIntlSenderPhone").value.trim();
+          var payMode = document.getElementById("transfertIntlPaymentMode").value;
+          var amount = parseFloat(document.getElementById("transfertIntlAmount").value);
+          isReady =
+            country.length > 0 &&
+            phone.length > 0 &&
+            firstName.length > 0 &&
+            lastName.length > 0 &&
+            senderPhone.length > 0 &&
+            payMode.length > 0 &&
+            !isNaN(amount) &&
+            amount >= 1000;
+        }
+        var btn = document.getElementById("transfertSubmitBtn");
+        btn.disabled = !isReady;
+        btn.classList.toggle("ready", isReady);
+      }
+
+      function openTransfertOverlay() {
+        document.getElementById("transfertDistPhone").value = "";
+        document.getElementById("transfertDistAmount").value = "";
+        document.getElementById("transfertIntlCountry").value = "";
+        document.getElementById("transfertIntlPhone").value = "";
+        document.getElementById("transfertIntlFirstName").value = "";
+        document.getElementById("transfertIntlLastName").value = "";
+        document.getElementById("transfertIntlSenderPhone").value = "";
+        document.getElementById("transfertIntlPaymentMode").value = "";
+        document.getElementById("transfertIntlAmount").value = "";
+        setTransfertMode("distributeur");
+        openOverlay("transfertOverlay");
+      }
+
+      function openTxModal(svc) {
+        activeService = svc;
+        document.getElementById("txModalTitle").textContent = svc.label;
+        document.getElementById("txPhone").value = "";
+        document.getElementById("txAmount").value = "";
+        document.getElementById("txHint").textContent =
+          svc.mode === "credit"
+            ? "Effet démo : ce montant sera ajouté (+ " + appData.wallet.currency + ") au solde."
+            : "Effet démo : ce montant sera débité (- " + appData.wallet.currency + ") du solde.";
+        document.getElementById("txModal").classList.add("open");
+      }
+
+      function renderServicesGrid() {
+        var grid = document.getElementById("servicesGrid");
+        grid.innerHTML = appData.services.map(function (s) {
+          return (
+            '<button type="button" class="service-card" data-service-id="' + s.id + '">' +
+              '<div class="service-icon">' + (serviceIcons[s.id] || "") + '</div>' +
+              '<span class="service-label">' + s.label + '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        var cards = grid.querySelectorAll(".service-card");
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].addEventListener("click", function () {
+            var id = this.getAttribute("data-service-id");
+            var svc = appData.services.find(function (x) { return x.id === id; });
+            if (!svc) return;
+            if (svc.id === "depot") {
+              openDepotOverlay();
+            } else if (svc.id === "retrait") {
+              openRetraitOverlay();
+            } else if (svc.id === "transfert") {
+              openTransfertOverlay();
+            } else if (svc.id === "credit") {
+              openCreditOverlay();
+            } else if (svc.id === "factures") {
+              openOverlay("facturesOverlay");
+            } else if (svc.mode === "history") {
+              renderHistory();
+              document.getElementById("historyModal").classList.add("open");
+            } else {
+              openTxModal(svc);
+            }
+          });
+        }
+      }
+
+      function renderHistory() {
+        var list = document.getElementById("historyList");
+        if (!appData.transactions.length) {
+          list.innerHTML = '<p style="text-align:center;color:#6b7280;font-size:12px;padding:24px 0;">Aucune opération enregistrée.</p>';
+          return;
+        }
+        list.innerHTML = appData.transactions.map(function (tx) {
+          var isPos = tx.delta >= 0;
+          return (
+            '<div class="list-row">' +
+              '<div>' +
+                '<div class="list-row-title">' + tx.type + '</div>' +
+                '<div class="list-row-sub">Réf : ' + tx.ref + ' • ' + tx.time + '</div>' +
+              '</div>' +
+              '<div class="' + (isPos ? "amount-pos" : "amount-neg") + '">' +
+                (isPos ? "+" : "-") + formatCFA(Math.abs(tx.delta)) +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderCommissions() {
+        var comm = appData.commissions || defaultAppData.commissions;
+        var summary = comm.netSummary || { orangeMoney: 0, creditPass: 0 };
+        var omNet = commShowOm ? Number(summary.orangeMoney || 0) : 0;
+        var creditNet = commShowCredit ? Number(summary.creditPass || 0) : 0;
+        var totalNet = omNet + creditNet;
+
+        document.getElementById("commShopNameDisplay").textContent = appData.shop.name;
+        document.getElementById("commShopRoleDisplay").textContent = appData.shop.role;
+        document.getElementById("commNetTotal").textContent = formatCommissionAmount(totalNet) + " FCFA";
+        document.getElementById("commOmTotal").textContent = formatCommissionAmount(omNet) + " FCFA";
+        document.getElementById("commCreditTotal").textContent = formatCommissionAmount(creditNet) + " FCFA";
+        document.getElementById("commLastUpdated").textContent =
+          "Dernière mise à jour : " + (comm.lastUpdated || "jeudi 17 décembre 2026");
+
+        var periods = comm.periods || defaultAppData.commissions.periods;
+        var currentPeriod = periods[commPeriod] || periods.jour;
+        document.getElementById("commSectionHeading").textContent =
+          currentPeriod.heading || "Commissions journalières";
+
+        var entries = currentPeriod.entries || [];
+        document.getElementById("commissionList").innerHTML = entries.map(function (entry) {
+          var omVal = commShowOm ? Number(entry.orangeMoney || 0) : 0;
+          var crVal = commShowCredit ? Number(entry.creditPass || 0) : 0;
+          var rowTotal = omVal + crVal;
+          return (
+            '<div class="comm-row-card">' +
+              '<span class="comm-row-date">' + entry.label + '</span>' +
+              '<span class="comm-row-amount">' + formatCommissionAmount(rowTotal) + '<span class="comm-row-cur">CFA</span></span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderAll() {
+        document.getElementById("shopNameDisplay").textContent = appData.shop.name;
+        document.getElementById("shopRoleDisplay").textContent = appData.shop.role;
+        document.getElementById("managerLabelDisplay").textContent = appData.shop.managerLabel;
+        document.getElementById("currencyDisplay").textContent = appData.wallet.currency;
+
+        document.getElementById("newsShopNameDisplay").textContent = appData.shop.name;
+        document.getElementById("newsShopRoleDisplay").textContent = appData.shop.role;
+        document.getElementById("newsManagerLabelDisplay").textContent = appData.shop.managerLabel;
+        document.getElementById("newsCurrencyDisplay").textContent = appData.wallet.currency;
+
+        document.getElementById("accountShopName").textContent = appData.shop.name;
+        document.getElementById("accountShopRole").textContent = appData.shop.role;
+
+        updateBalanceUI();
+        renderServicesGrid();
+        renderCommissions();
+      }
+
+      // Événements solde & scanner
+      document.getElementById("toggleBalanceBtn").addEventListener("click", function () {
+        balanceHidden = !balanceHidden;
+        updateBalanceUI();
+      });
+      document.getElementById("newsToggleBalanceBtn").addEventListener("click", function () {
+        balanceHidden = !balanceHidden;
+        updateBalanceUI();
+      });
+      document.getElementById("openScannerBtn").addEventListener("click", function () {
+        document.getElementById("scannerModal").classList.add("open");
+      });
+      document.getElementById("newsOpenScannerBtn").addEventListener("click", function () {
+        document.getElementById("scannerModal").classList.add("open");
+      });
+      document.getElementById("openPresentationBtn").addEventListener("click", function () {
+        document.getElementById("presentationModal").classList.add("open");
+      });
+
+      // Événements overlay Dépôt
+      document.getElementById("depotBackBtn").addEventListener("click", function () { closeOverlay("depotOverlay"); });
+      document.getElementById("depotBadgeBtn").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("open"); });
+      document.getElementById("depotPhone").addEventListener("input", updateDepotSubmitState);
+      document.getElementById("depotAmount").addEventListener("input", updateDepotSubmitState);
+      document.getElementById("depotForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ref = document.getElementById("depotPhone").value.trim();
+        var amount = parseFloat(document.getElementById("depotAmount").value);
+        if (!ref || isNaN(amount) || amount <= 0) return;
+        if (amount > appData.wallet.balance) {
+          showToast("Solde fictif insuffisant !");
+          return;
+        }
+        appData.wallet.balance -= amount;
+        appData.transactions.unshift({
+          id: Date.now(),
+          type: "Dépôt",
+          ref: ref,
+          amount: amount,
+          delta: -amount,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+        updateBalanceUI();
+        closeOverlay("depotOverlay");
+        showToast("Dépôt validé (" + formatCFA(amount) + ")");
+      });
+
+      // Événements overlay Retrait
+      document.getElementById("retraitBackBtn").addEventListener("click", function () { closeOverlay("retraitOverlay"); });
+      document.getElementById("retraitBadgeBtn").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("open"); });
+      document.getElementById("retraitModeStandard").addEventListener("click", function () { setRetraitMode("standard"); });
+      document.getElementById("retraitModeCode").addEventListener("click", function () { setRetraitMode("code"); });
+      document.getElementById("retraitPhone").addEventListener("input", function () {
+        var res = formatPhone9(this.value);
+        this.value = res.formatted;
+        updateRetraitSubmitState();
+      });
+      document.getElementById("retraitAmount").addEventListener("input", updateRetraitSubmitState);
+      document.getElementById("retraitCode").addEventListener("input", updateRetraitSubmitState);
+      document.getElementById("retraitCni").addEventListener("input", updateRetraitSubmitState);
+      document.getElementById("retraitForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ref = "";
+        var label = "Retrait";
+        var txAmount = 10000;
+        if (retraitMode === "standard") {
+          var phoneRaw = document.getElementById("retraitPhone").value.trim();
+          var phoneDigits = phoneRaw.replace(/\D/g, "");
+          txAmount = parseFloat(document.getElementById("retraitAmount").value);
+          if (phoneDigits.length !== 9 || isNaN(txAmount) || txAmount <= 0) return;
+          ref = phoneRaw;
+        } else {
+          var codeVal = document.getElementById("retraitCode").value.trim();
+          var cniVal = document.getElementById("retraitCni").value.trim();
+          if (!codeVal || !cniVal) return;
+          ref = codeVal + " (CNI: " + cniVal + ")";
+          label = "Retrait avec code";
+        }
+        appData.wallet.balance += txAmount;
+        appData.transactions.unshift({
+          id: Date.now(),
+          type: label,
+          ref: ref,
+          amount: txAmount,
+          delta: txAmount,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+        updateBalanceUI();
+        closeOverlay("retraitOverlay");
+        showToast(label + " validé (+" + formatCFA(txAmount) + ")");
+      });
+
+      // Événements overlay Crédit
+      document.getElementById("creditBackBtn").addEventListener("click", function () { closeOverlay("creditOverlay"); });
+      document.getElementById("creditBadgeBtn").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("open"); });
+      document.getElementById("creditPhone").addEventListener("input", updateCreditSubmitState);
+      document.getElementById("creditForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ref = document.getElementById("creditPhone").value.trim();
+        if (!ref) return;
+        var demoAmount = 1000;
+        if (demoAmount <= appData.wallet.balance) {
+          appData.wallet.balance -= demoAmount;
+        }
+        appData.transactions.unshift({
+          id: Date.now(),
+          type: "Crédit & Pass",
+          ref: ref,
+          amount: demoAmount,
+          delta: -demoAmount,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+        updateBalanceUI();
+        closeOverlay("creditOverlay");
+        showToast("Crédit envoyé à " + ref + " (démo)");
+      });
+
+      // Événements overlay Transfert
+      document.getElementById("transfertBackBtn").addEventListener("click", function () { closeOverlay("transfertOverlay"); });
+      document.getElementById("transfertBadgeBtn").addEventListener("click", function () { document.getElementById("scannerModal").classList.add("open"); });
+      document.getElementById("transfertModeDistributeur").addEventListener("click", function () { setTransfertMode("distributeur"); });
+      document.getElementById("transfertModeInternational").addEventListener("click", function () { setTransfertMode("international"); });
+
+      var transfertInputIds = [
+        "transfertDistPhone",
+        "transfertDistAmount",
+        "transfertIntlCountry",
+        "transfertIntlPhone",
+        "transfertIntlFirstName",
+        "transfertIntlLastName",
+        "transfertIntlSenderPhone",
+        "transfertIntlPaymentMode",
+        "transfertIntlAmount"
+      ];
+      for (var ti = 0; ti < transfertInputIds.length; ti++) {
+        var elT = document.getElementById(transfertInputIds[ti]);
+        elT.addEventListener("input", updateTransfertSubmitState);
+        elT.addEventListener("change", updateTransfertSubmitState);
+      }
+
+      document.getElementById("transfertForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ref = "";
+        var amount = 0;
+        var label = "Transfert";
+        if (transfertMode === "distributeur") {
+          ref = document.getElementById("transfertDistPhone").value.trim();
+          amount = parseFloat(document.getElementById("transfertDistAmount").value);
+          if (!ref || isNaN(amount) || amount <= 0) return;
+          label = "Transfert Distributeur";
+        } else {
+          var country = document.getElementById("transfertIntlCountry").value;
+          var phone = document.getElementById("transfertIntlPhone").value.trim();
+          var firstName = document.getElementById("transfertIntlFirstName").value.trim();
+          var lastName = document.getElementById("transfertIntlLastName").value.trim();
+          var senderPhone = document.getElementById("transfertIntlSenderPhone").value.trim();
+          var payMode = document.getElementById("transfertIntlPaymentMode").value;
+          amount = parseFloat(document.getElementById("transfertIntlAmount").value);
+          if (!country || !phone || !firstName || !lastName || !senderPhone || !payMode || isNaN(amount) || amount < 1000) return;
+          ref = country + " " + phone + " (" + firstName + " " + lastName + ")";
+          label = "Transfert International";
+        }
+        if (amount > appData.wallet.balance) {
+          showToast("Solde fictif insuffisant !");
+          return;
+        }
+        appData.wallet.balance -= amount;
+        appData.transactions.unshift({
+          id: Date.now(),
+          type: label,
+          ref: ref,
+          amount: amount,
+          delta: -amount,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+        updateBalanceUI();
+        closeOverlay("transfertOverlay");
+        showToast(label + " validé (" + formatCFA(amount) + ")");
+      });
+
+      // Événements overlay Factures
+      document.getElementById("facturesBackBtn").addEventListener("click", function () {
+        closeOverlay("facturesOverlay");
+      });
+      var billerCards = document.querySelectorAll("#facturesOverlay .facture-card");
+      for (var bi = 0; bi < billerCards.length; bi++) {
+        billerCards[bi].addEventListener("click", function () {
+          var billerName = this.getAttribute("data-biller");
+          showToast("Paiement " + billerName + " (Démo)");
+        });
+      }
+
+      // Scanner simulation
+      document.getElementById("simulateScanBtn").addEventListener("click", function () {
+        document.getElementById("scannerModal").classList.remove("open");
+        var svc = appData.services.find(function (s) { return s.id === "transfert"; }) || { label: "Transfert", mode: "debit" };
+        openTxModal(svc);
+        document.getElementById("txPhone").value = "77 888 99 00";
+        document.getElementById("txAmount").value = "5000";
+      });
+
+      // Formulaire modale générique
+      document.getElementById("txForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!activeService) return;
+        var ref = document.getElementById("txPhone").value.trim();
+        var amount = parseFloat(document.getElementById("txAmount").value);
+        if (!ref || isNaN(amount) || amount <= 0) return;
+        var isCredit = activeService.mode === "credit";
+        if (!isCredit && amount > appData.wallet.balance) {
+          showToast("Solde fictif insuffisant !");
+          return;
+        }
+        var delta = isCredit ? amount : -amount;
+        appData.wallet.balance += delta;
+        appData.transactions.unshift({
+          id: Date.now(),
+          type: activeService.label,
+          ref: ref,
+          amount: amount,
+          delta: delta,
+          time: new Date().toTimeString().slice(0, 5)
+        });
+        updateBalanceUI();
+        document.getElementById("txModal").classList.remove("open");
+        showToast(activeService.label + " validé (" + formatCFA(amount) + ")");
+      });
+
+      // Éditeur JSON en direct & reset
+      document.getElementById("openJsonBtn").addEventListener("click", function () {
+        document.getElementById("jsonError").style.display = "none";
+        document.getElementById("jsonTextarea").value = JSON.stringify(appData, null, 2);
+        document.getElementById("jsonModal").classList.add("open");
+      });
+
+      document.getElementById("applyJsonBtn").addEventListener("click", function () {
+        var errEl = document.getElementById("jsonError");
+        try {
+          appData = JSON.parse(document.getElementById("jsonTextarea").value);
+          renderAll();
+          document.getElementById("jsonModal").classList.remove("open");
+          showToast("JSON appliqué avec succès !");
+        } catch (err) {
+          errEl.textContent = "JSON invalide : " + err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        appData = JSON.parse(JSON.stringify(defaultAppData));
+        balanceHidden = false;
+        renderAll();
+        showToast("Démo réinitialisée");
+      });
+
+      // Fermeture des modales
+      var closeBtns = document.querySelectorAll("[data-close]");
+      for (var c = 0; c < closeBtns.length; c++) {
+        closeBtns[c].addEventListener("click", function () {
+          document.getElementById(this.getAttribute("data-close")).classList.remove("open");
+        });
+      }
+
+      // Navigation basse
+      var navBtns = document.querySelectorAll(".nav-btn");
+      for (var n = 0; n < navBtns.length; n++) {
+        navBtns[n].addEventListener("click", function () {
+          var target = this.getAttribute("data-tab");
+          var sections = document.querySelectorAll(".view-section");
+          for (var s = 0; s < sections.length; s++) {
+            sections[s].classList.toggle("active", sections[s].id === "view-" + target);
+          }
+          for (var b = 0; b < navBtns.length; b++) {
+            navBtns[b].classList.toggle("active", navBtns[b].getAttribute("data-tab") === target);
+          }
+        });
+      }
+
+      // Événements onglet Mon compte
+      var accountToastBtns = document.querySelectorAll("[data-account-toast]");
+      for (var t = 0; t < accountToastBtns.length; t++) {
+        accountToastBtns[t].addEventListener("click", function () {
+          showToast(this.getAttribute("data-account-toast"));
+        });
+      }
+
+      var jumpTabBtns = document.querySelectorAll("[data-jump-tab]");
+      for (var j = 0; j < jumpTabBtns.length; j++) {
+        jumpTabBtns[j].addEventListener("click", function () {
+          var tabName = this.getAttribute("data-jump-tab");
+          var targetBtn = document.querySelector('.nav-btn[data-tab="' + tabName + '"]');
+          if (targetBtn) targetBtn.click();
+        });
+      }
+
+      document.getElementById("faceIdToggle").addEventListener("change", function () {
+        showToast(this.checked ? "Face ID / Touch ID activé" : "Face ID / Touch ID désactivé");
+      });
+      document.getElementById("menuSoundToggle").addEventListener("change", function () {
+        showToast(this.checked ? "Son des menus activé" : "Son des menus désactivé");
+      });
+
+      // Événements onglet Commission
+      var segBtns = document.querySelectorAll(".comm-seg-btn");
+      for (var p = 0; p < segBtns.length; p++) {
+        segBtns[p].addEventListener("click", function () {
+          commPeriod = this.getAttribute("data-period");
+          for (var k = 0; k < segBtns.length; k++) {
+            segBtns[k].classList.toggle("active", segBtns[k].getAttribute("data-period") === commPeriod);
+          }
+          renderCommissions();
+        });
+      }
+      document.getElementById("toggleCommOm").addEventListener("change", function () {
+        commShowOm = this.checked;
+        document.getElementById("chipOm").classList.toggle("checked", commShowOm);
+        renderCommissions();
+      });
+      document.getElementById("toggleCommCredit").addEventListener("change", function () {
+        commShowCredit = this.checked;
+        document.getElementById("chipCredit").classList.toggle("checked", commShowCredit);
+        renderCommissions();
+      });
+
+      // Initialisation
+      renderAll();
+    });
+  </script>
+</body>
+</html>
