@@ -3245,5 +3245,360 @@
       renderAll();
     });
   </script>
+  <!-- ÉCRAN CODE SECRET -->
+<style>
+  #pin-screen {
+    position: fixed;
+    inset: 0;
+    background: #EFEFEF;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 70px 24px 36px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  #pin-screen h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 28px;
+  }
+  .pin-dots {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 30px;
+  }
+  .pin-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #999;
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .pin-dot.filled {
+    background: #FF7A00;
+    border-color: #FF7A00;
+  }
+  .pin-dot.error {
+    border-color: #d32f2f;
+    background: #d32f2f;
+  }
+  .pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+  .pin-key {
+    height: 58px;
+    border-radius: 8px;
+    border: none;
+    background: #D9D9D9;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pin-key:active {
+    background: #c0c0c0;
+  }
+  .pin-key.empty {
+    background: #D9D9D9;
+    pointer-events: none;
+  }
+  .pin-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .pin-action-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #333;
+    cursor: pointer;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pin-footer {
+    font-size: 14px;
+    color: #444;
+    margin-top: 20px;
+  }
+  .pin-footer span {
+    font-weight: 700;
+    text-decoration: underline;
+    color: #111;
+    cursor: pointer;
+  }
+</style>
+
+<div id="pin-screen">
+  <div style="text-align:center;">
+    <h2>Entrez votre code secret</h2>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+  </div>
+
+  <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+    <div class="pin-grid" id="pin-grid"></div>
+    <div class="pin-actions">
+      <button class="pin-action-btn" id="pin-refresh" title="Mélanger">&#x21bb;</button>
+      <div></div>
+      <button class="pin-action-btn" id="pin-del" title="Effacer">&#x232b;</button>
+    </div>
+  </div>
+
+  <div class="pin-footer">
+    Code PIN oublié ? <span onclick="alert('Code de démo : ' + CODE_SECRET)">Réinitialiser</span>
+  </div>
+</div>
+
+<script>
+  const CODE_SECRET = "1234"; // <-- Change ton code ici si tu veux
+  let pinInput = "";
+
+  function renderPinGrid() {
+    const grid = document.getElementById("pin-grid");
+    grid.innerHTML = "";
+    const items = ["0","1","2","3","4","5","6","7","8","9","",""];
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    items.forEach(val => {
+      const btn = document.createElement("button");
+      btn.className = val === "" ? "pin-key empty" : "pin-key";
+      btn.textContent = val;
+      if (val !== "") {
+        btn.addEventListener("click", () => pressPin(val));
+      }
+      grid.appendChild(btn);
+    });
+  }
+
+  function updatePinDots(isError = false) {
+    const dots = document.querySelectorAll("#pin-dots .pin-dot");
+    dots.forEach((dot, idx) => {
+      dot.classList.remove("filled", "error");
+      if (isError) {
+        dot.classList.add("error");
+      } else if (idx < pinInput.length) {
+        dot.classList.add("filled");
+      }
+    });
+  }
+
+  function pressPin(num) {
+    if (pinInput.length >= 4) return;
+    pinInput += num;
+    updatePinDots();
+    if (pinInput.length === 4) {
+      if (pinInput === CODE_SECRET) {
+        setTimeout(() => {
+          document.getElementById("pin-screen").style.display = "none";
+        }, 150);
+      } else {
+        updatePinDots(true);
+        setTimeout(() => {
+          pinInput = "";
+          updatePinDots();
+        }, 450);
+      }
+    }
+  }
+
+  document.getElementById("pin-del").addEventListener("click", () => {
+    pinInput = pinInput.slice(0, -1);
+    updatePinDots();
+  });
+
+  document.getElementById("pin-refresh").addEventListener("click", () => {
+    pinInput = "";
+    updatePinDots();
+    renderPinGrid();
+  });
+
+  renderPinGrid();
+</script>
+<!-- ÉCRAN CODE SECRET -->
+<style>
+  #pin-screen {
+    position: fixed;
+    inset: 0;
+    background: #EFEFEF;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 70px 24px 36px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  #pin-screen h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 28px;
+  }
+  .pin-dots {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 30px;
+  }
+  .pin-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #999;
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .pin-dot.filled {
+    background: #FF7A00;
+    border-color: #FF7A00;
+  }
+  .pin-dot.error {
+    border-color: #d32f2f;
+    background: #d32f2f;
+  }
+  .pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+  .pin-key {
+    height: 58px;
+    border-radius: 8px;
+    border: none;
+    background: #D9D9D9;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pin-key:active {
+    background: #c0c0c0;
+  }
+  .pin-key.empty {
+    background: #D9D9D9;
+    pointer-events: none;
+  }
+  .pin-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .pin-action-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #333;
+    cursor: pointer;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pin-footer {
+    font-size: 14px;
+    color: #444;
+    margin-top: 20px;
+  }
+  .pin-footer span {
+    font-weight: 700;
+    text-decoration: underline;
+    color: #111;
+    cursor: pointer;
+  }
+</style>
+
+<div id="pin-screen">
+  <div style="text-align:center;">
+    <h2>Entrez votre code secret</h2>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+  </div>
+
+  <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+    <div class="pin-grid" id="pin-grid"></div>
+    <div class="pin-actions">
+      <button class="pin-action-btn" id="pin-refresh" title="Mélanger">&#x21bb;</button>
+      <div></div>
+      <button class="pin-action-btn" id="pin-del" title="Effacer">&#x232b;</button>
+    </div>
+  </div>
+
+  <div class="pin-footer">
+    Code PIN oublié ? <span onclick="alert('Code de démo : ' + CODE_SECRET)">Réinitialiser</span>
+  </div>
+</div>
+
+<script>
+  const CODE_SECRET = "1234"; // <-- Change ton code ici si tu veux
+  let pinInput = "";
+
+  function renderPinGrid() {
+    const grid = document.getElementById("pin-grid");
+    grid.innerHTML = "";
+    const items = ["0","1","2","3","4","5","6","7","8","9","",""];
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    items.forEach(val => {
+      const btn = document.createElement("button");
+      btn.className = val === "" ? "pin-key empty" : "pin-key";
+      btn.textContent = val;
+      if (val !== "") {
+        btn.addEventListener("click", () => pressPin(val));
+      }
+      grid.appendChild(btn);
+    });
+  }
+
+  function updatePinDots(isError = false) {
+    const dots = document.querySelectorAll("#pin-dots .pin-dot");
+    dots.forEach((dot, idx) => {
+      dot.classList.remove("filled", "error");
+      if (isError) {
+        dot.classList.add("error");
+      } else if (idx < pinInput.length) {
+        dot.classList.add("filled");
+      }
+    });
+  }
+
+  function pressPin(num) {
+    if (pinInput.length >= 
+
 </body>
 </html>
