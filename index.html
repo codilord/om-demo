@@ -3709,6 +3709,276 @@
     .login-submit-btn:active {
       opacity: 0.9;
     }
+    /* === Écran Historique des transactions === */
+    #history-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: #F4F5F7;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      font-family: 'Montserrat', sans-serif;
+      padding-bottom: 30px;
+    }
+    #history-overlay.open {
+      display: flex;
+    }
+    .hist-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 16px 14px;
+      background: #F4F5F7;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .hist-back {
+      background: none;
+      border: none;
+      font-size: 22px;
+      font-weight: 700;
+      color: #000;
+      cursor: pointer;
+      padding: 2px 6px 2px 0;
+    }
+    .hist-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #000;
+    }
+
+    /* Carte noire : Encours journaliers */
+    .hist-summary-card {
+      margin: 0 16px 16px;
+      background: #000000;
+      border-radius: 20px;
+      padding: 16px;
+      color: #fff;
+    }
+    .hist-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .hist-summary-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+    .hist-summary-total {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #FF7900;
+    }
+    .hist-toggle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #222;
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hist-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .hist-stats-grid.collapsed {
+      display: none;
+    }
+    .hist-stat-box {
+      background: #141414;
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hist-stat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hist-stat-name {
+      font-size: 12.5px;
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+    .hist-stat-val {
+      font-size: 13.5px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Carte Recherche & Filtres */
+    .hist-filters-card {
+      margin: 0 16px 20px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .hist-search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .hist-search-input {
+      width: 100%;
+      height: 44px;
+      background: #F4F5F7;
+      border: none;
+      border-radius: 10px;
+      padding: 0 42px 0 14px;
+      font-size: 14px;
+      color: #111;
+      outline: none;
+    }
+    .hist-search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #111;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .hist-select-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .hist-select {
+      height: 42px;
+      background: #F4F5F7;
+      border: none;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #4b5563;
+      outline: none;
+    }
+
+    /* Groupes par date */
+    .hist-date-group {
+      margin: 0 16px 18px;
+    }
+    .hist-date-heading {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 10px;
+    }
+    .hist-tx-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: border-color 0.2s;
+      cursor: pointer;
+    }
+    .hist-tx-card.expanded {
+      border-color: #cbd5e1;
+    }
+    .hist-tx-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hist-tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #F4F5F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hist-tx-mid {
+      flex: 1;
+      min-width: 0;
+    }
+    .hist-tx-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #000;
+    }
+    .hist-tx-sub {
+      font-size: 13px;
+      color: #1f2937;
+      margin-top: 2px;
+    }
+    .hist-tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .hist-tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .hist-tx-amount.plus {
+      color: #2f9e6b;
+    }
+    .hist-tx-amount.minus {
+      color: #b54545;
+    }
+    .hist-tx-date {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    /* Menu déroulant (accordéon) de la transaction */
+    .hist-tx-details {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .hist-tx-card.expanded .hist-tx-details {
+      display: block;
+    }
+    .hist-detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+    .hist-detail-label {
+      color: #6b7280;
+    }
+    .hist-detail-val {
+      color: #111;
+      font-weight: 500;
+    }
+    .hist-cancel-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      background: #fae8e8;
+      color: #b54545;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hist-cancel-btn:active {
+      opacity: 0.85;
+    }
 
     </style>
     <!-- Écran de connexion avant le PIN -->
@@ -3735,6 +4005,241 @@
       </button>
     </div>
   </div>
+  <!-- Écran Historique des transactions -->
+  <div id="history-overlay">
+    <div class="hist-header">
+      <button type="button" class="hist-back" onclick="closeHistory()">&#8592;</button>
+      <div class="hist-title">Historique des transactions</div>
+    </div>
+
+    <!-- Encours journaliers -->
+    <div class="hist-summary-card">
+      <div class="hist-summary-top">
+        <span class="hist-summary-label">Encours journaliers</span>
+        <div class="hist-summary-total">
+          <span id="hist-total-val">0 FCFA</span>
+          <button type="button" class="hist-toggle-btn" onclick="document.getElementById('hist-stats-grid').classList.toggle('collapsed')">&#9662;</button>
+        </div>
+      </div>
+      <div id="hist-stats-grid" class="hist-stats-grid">
+        <div class="hist-stat-box">
+          <span style="color:#50BE87;font-size:20px;font-weight:900;">&#8678;</span>
+          <div class="hist-stat-info">
+            <span class="hist-stat-name">Dépôt</span>
+            <span class="hist-stat-val" id="hist-sum-depot">0 FCFA</span>
+          </div>
+        </div>
+        <div class="hist-stat-box">
+          <span style="color:#FF7900;font-size:20px;font-weight:900;">&#9646;</span>
+          <div class="hist-stat-info">
+            <span class="hist-stat-name">Crédit &amp; Pass</span>
+            <span class="hist-stat-val" id="hist-sum-credit">0 FCFA</span>
+          </div>
+        </div>
+        <div class="hist-stat-box">
+          <span style="color:#4BB4E6;font-size:20px;font-weight:900;">&#8680;</span>
+          <div class="hist-stat-info">
+            <span class="hist-stat-name">Retrait</span>
+            <span class="hist-stat-val" id="hist-sum-retrait">0 FCFA</span>
+          </div>
+        </div>
+        <div class="hist-stat-box">
+          <span style="color:#FFCC00;font-size:20px;font-weight:900;">&#9776;</span>
+          <div class="hist-stat-info">
+            <span class="hist-stat-name">Factures</span>
+            <span class="hist-stat-val" id="hist-sum-facture">0 FCFA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recherche & filtres -->
+    <div class="hist-filters-card">
+      <div class="hist-search-wrap">
+        <input type="text" id="hist-search" class="hist-search-input" placeholder="Rechercher..." oninput="renderHistory()">
+        <span class="hist-search-icon">&#128269;</span>
+      </div>
+      <div class="hist-select-row">
+        <select id="hist-filter-type" class="hist-select" onchange="renderHistory()">
+          <option value="ALL">Type de service</option>
+          <option value="Dépôt">Dépôt</option>
+          <option value="Retrait d'argent">Retrait d'argent</option>
+          <option value="Transfert">Transfert</option>
+          <option value="Vente Crédit">Vente Crédit</option>
+          <option value="Commission">Commission</option>
+        </select>
+        <select id="hist-filter-date" class="hist-select" onchange="renderHistory()">
+          <option value="ALL">Date</option>
+          <option value="01/01/2027">01/01/2027</option>
+          <option value="31/12/2026">31/12/2026</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Liste dynamique des transactions -->
+    <div id="hist-list-container"></div>
+  </div>
+
+  <script>
+    const HIST_KEY = 'om_demo_history_v1';
+
+    const DEFAULT_HISTORY = [
+      { id: 'tx1', type: 'Commission', subtitle: 'Commission Ventre crédit', amount: 7649, isPlus: true, dateGroup: '01 janvier 2027', dateShort: '01/01/2027', time: '08h10', ref: 'CM270101.0810.A1021' },
+      { id: 'tx2', type: 'Commission', subtitle: 'Commission Retrait marchand', amount: 400, isPlus: true, dateGroup: '01 janvier 2027', dateShort: '01/01/2027', time: '08h05', ref: 'CM270101.0805.A1019' },
+      { id: 'tx3', type: 'Commission', subtitle: 'Commission Orange Money', amount: 104690, isPlus: true, dateGroup: '01 janvier 2027', dateShort: '01/01/2027', time: '08h00', ref: 'CM270101.0800.A1001' },
+      { id: 'tx4', type: 'Dépôt', subtitle: '78 013 18 45', amount: 500, isPlus: false, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '22h24', ref: 'CI261231.2224.B04404' },
+      { id: 'tx5', type: "Retrait d'argent", subtitle: '77 834 65 56', amount: 8500, isPlus: true, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '22h09', ref: 'CO261231.2209.A09053' },
+      { id: 'tx6', type: 'Dépôt', subtitle: '77 260 40 06', amount: 1850, isPlus: false, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '21h50', ref: 'CI261231.2150.B04398' },
+      { id: 'tx7', type: "Retrait d'argent", subtitle: '78 413 58 89', amount: 7000, isPlus: true, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '21h32', ref: 'CO261231.2132.A09011' },
+      { id: 'tx8', type: 'Transfert', subtitle: '78 647 39 39', amount: 500000, isPlus: false, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '20h15', ref: 'TR261231.2015.C00112' },
+      { id: 'tx9', type: 'Vente Crédit', subtitle: '77 966 44 08', amount: 2000, isPlus: false, dateGroup: '31 décembre 2026', dateShort: '31/12/2026', time: '19h40', ref: 'RC261231.1940.D00812' }
+    ];
+
+    function getHistoryData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HIST_KEY));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      localStorage.setItem(HIST_KEY, JSON.stringify(DEFAULT_HISTORY));
+      return DEFAULT_HISTORY;
+    }
+
+    function formatCFA(num) {
+      return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    }
+
+    function getIconHTML(type) {
+      if (type === 'Dépôt') return '<span style="color:#50BE87;font-size:18px;font-weight:900;">&#8678;</span>';
+      if (type === "Retrait d'argent") return '<span style="color:#4BB4E6;font-size:18px;font-weight:900;">&#8680;</span>';
+      if (type === 'Vente Crédit') return '<span style="color:#FF7900;font-size:18px;font-weight:900;">&#9646;</span>';
+      return '<span style="color:#9164d9;font-size:18px;font-weight:900;">&#8644;</span>';
+    }
+
+    function renderHistory() {
+      const data = getHistoryData();
+      const q = (document.getElementById('hist-search').value || '').toLowerCase();
+      const fType = document.getElementById('hist-filter-type').value;
+      const fDate = document.getElementById('hist-filter-date').value;
+
+      // Calcul encours du jour (01/01/2027)
+      let sumD = 0, sumR = 0, sumC = 0, sumF = 0;
+      data.forEach(t => {
+        if (t.dateShort === '01/01/2027') {
+          if (t.type === 'Dépôt') sumD += t.amount;
+          if (t.type === "Retrait d'argent") sumR += t.amount;
+          if (t.type === 'Vente Crédit') sumC += t.amount;
+          if (t.type === 'Factures') sumF += t.amount;
+        }
+      });
+      document.getElementById('hist-sum-depot').textContent = formatCFA(sumD);
+      document.getElementById('hist-sum-retrait').textContent = formatCFA(sumR);
+      document.getElementById('hist-sum-credit').textContent = formatCFA(sumC);
+      document.getElementById('hist-sum-facture').textContent = formatCFA(sumF);
+      document.getElementById('hist-total-val').textContent = formatCFA(sumD + sumR + sumC + sumF);
+
+      const filtered = data.filter(t => {
+        if (fType !== 'ALL' && t.type !== fType) return false;
+        if (fDate !== 'ALL' && t.dateShort !== fDate) return false;
+        if (q && !(t.type + ' ' + t.subtitle + ' ' + t.ref + ' ' + t.amount).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const groups = {};
+      filtered.forEach(t => {
+        if (!groups[t.dateGroup]) groups[t.dateGroup] = [];
+        groups[t.dateGroup].push(t);
+      });
+
+      const container = document.getElementById('hist-list-container');
+      container.innerHTML = '';
+
+      Object.keys(groups).forEach(dateLabel => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'hist-date-group';
+        groupDiv.innerHTML = `<div class="hist-date-heading">${dateLabel}</div>`;
+
+        groups[dateLabel].forEach(tx => {
+          const card = document.createElement('div');
+          card.className = 'hist-tx-card';
+          card.onclick = () => card.classList.toggle('expanded');
+
+          const amountLabel = (tx.isPlus ? '+ ' : '- ') + formatCFA(tx.amount);
+          const detailAmountLabel = tx.isPlus ? 'Montant reçu' : 'Montant envoyé';
+          const detailPersonLabel = tx.isPlus ? 'Retiré par' : 'Bénéficiaire';
+          const cancelBtn = tx.type === 'Dépôt'
+            ? `<button type="button" class="hist-cancel-btn" onclick="event.stopPropagation(); cancelHistoryTx('${tx.id}')">Annuler la transaction</button>`
+            : '';
+
+          card.innerHTML = `
+            <div class="hist-tx-top">
+              <div class="hist-tx-icon">${getIconHTML(tx.type)}</div>
+              <div class="hist-tx-mid">
+                <div class="hist-tx-title">${tx.type}</div>
+                <div class="hist-tx-sub">${tx.subtitle}</div>
+              </div>
+              <div class="hist-tx-right">
+                <div class="hist-tx-amount ${tx.isPlus ? 'plus' : 'minus'}">${amountLabel}</div>
+                <div class="hist-tx-date">${tx.dateShort}</div>
+              </div>
+            </div>
+            <div class="hist-tx-details">
+              <div class="hist-detail-row"><span class="hist-detail-label">${detailAmountLabel}</span><span class="hist-detail-val">${formatCFA(tx.amount)}</span></div>
+              <div class="hist-detail-row"><span class="hist-detail-label">${detailPersonLabel}</span><span class="hist-detail-val">${tx.subtitle}</span></div>
+              <div class="hist-detail-row"><span class="hist-detail-label">Date</span><span class="hist-detail-val">${tx.dateShort} à ${tx.time}</span></div>
+              <div class="hist-detail-row"><span class="hist-detail-label">Réf.</span><span class="hist-detail-val">${tx.ref}</span></div>
+              ${cancelBtn}
+            </div>
+          `;
+          groupDiv.appendChild(card);
+        });
+        container.appendChild(groupDiv);
+      });
+    }
+
+    function cancelHistoryTx(id) {
+      if (!confirm('Annuler cette transaction ?')) return;
+      const updated = getHistoryData().filter(t => t.id !== id);
+      localStorage.setItem(HIST_KEY, JSON.stringify(updated));
+      renderHistory();
+    }
+
+    // Fonction à appeler quand tu simules une transaction (Dépôt, Retrait, Transfert, Crédit)
+    window.addSimulatedTransaction = function(type, phoneOrLabel, amount, isPlus) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const ref = (isPlus ? 'CO' : 'CI') + now.getFullYear().toString().slice(-2) + pad(now.getMonth()+1) + pad(now.getDate()) + '.' + pad(now.getHours()) + pad(now.getMinutes()) + '.X' + Math.floor(1000 + Math.random()*9000);
+      const tx = {
+        id: 'tx_' + Date.now(),
+        type: type,
+        subtitle: phoneOrLabel,
+        amount: Number(amount),
+        isPlus: !!isPlus,
+        dateGroup: '01 janvier 2027',
+        dateShort: '01/01/2027',
+        time: pad(now.getHours()) + 'h' + pad(now.getMinutes()),
+        ref: ref
+      };
+      const list = getHistoryData();
+      list.unshift(tx);
+      localStorage.setItem(HIST_KEY, JSON.stringify(list));
+      renderHistory();
+    };
+
+    function openHistory() {
+      renderHistory();
+      document.getElementById('history-overlay').classList.add('open');
+    }
+    function closeHistory() {
+      document.getElementById('history-overlay').classList.remove('open');
+    }
+
+    // Ouvre l'historique automatiquement quand on clique sur la tuile "Historique"
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.service-tile, .tile, button, div') && (e.target.innerText || '').trim() === 'Historique') {
+        openHistory();
+      }
+    });
+  </script>
 
 </body>
 </html>
