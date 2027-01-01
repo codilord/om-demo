@@ -3634,7 +3634,107 @@
     .nav-btn.active span {
       font-weight: 600;
     }
+    /* Écran d'accueil : Numéro de compte (Max It Partenaires) */
+    #login-step {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 46px 18px 28px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    #login-step.hidden {
+      display: none;
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 52px;
+    }
+    .login-brand-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: -0.2px;
+    }
+    .login-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111111;
+      margin-bottom: 10px;
+    }
+    .login-input {
+      width: 100%;
+      height: 52px;
+      background: #eaecf0;
+      border: 1.5px solid #9ca3af;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: 0.4px;
+      outline: none;
+      margin-bottom: 42px;
+    }
+    .login-forgot {
+      font-size: 14.5px;
+      color: #111111;
+      line-height: 1.6;
+    }
+    .login-forgot a {
+      color: #000000;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .login-submit-wrap {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+    .login-submit-btn {
+      width: 100%;
+      height: 52px;
+      background: #FF7900;
+      color: #000000;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-submit-btn:active {
+      opacity: 0.9;
+    }
 
     </style>
+    <!-- Écran de connexion avant le PIN -->
+  <div id="login-step">
+    <div class="login-brand">
+      <svg width="36" height="24" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 20L15 7M15 7H6M15 7V16" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M33 4L21 17M21 17H30M21 17V8" stroke="#FF7900" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="login-brand-text">Max It Partenaires</span>
+    </div>
+
+    <label class="login-label" for="login-phone">Numéro de compte</label>
+    <input id="login-phone" class="login-input" type="tel" value="786290633" readonly />
+
+    <div class="login-forgot">
+      Vous avez oublié votre code PIN ?<br>
+      <a href="#" onclick="event.preventDefault();">Réinitialiser mon code PIN</a>
+    </div>
+
+    <div class="login-submit-wrap">
+      <button type="button" class="login-submit-btn" onclick="document.getElementById('login-step').classList.add('hidden');">
+        Se connecter
+      </button>
+    </div>
+  </div>
+
 </body>
 </html>
